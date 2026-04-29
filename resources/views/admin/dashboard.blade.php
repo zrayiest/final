@@ -91,8 +91,13 @@
             <li class="nav-item mb-2 text-white-50">
                 <a href="#" class="nav-link text-white"><i class="bi bi-people me-2"></i> <span>Nasabah</span></a>
             </li>
-            <li class="nav-item mb-2 text-white-50">
-                <a href="/logout" class="nav-link text-white"><i class="bi bi-people me-2"></i> <span>Logout</span></a>
+            <li class="nav-item mb-2 mt-auto">
+                <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                    @csrf
+                    <button type="submit" class="nav-link text-white btn btn-link p-0 border-0 text-start w-100">
+                        <i class="bi bi-box-arrow-right me-2"></i> <span>Logout</span>
+                    </button>
+                </form>
             </li>
         </ul>
     </div>
