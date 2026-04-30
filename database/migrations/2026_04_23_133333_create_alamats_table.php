@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('alamats', function (Blueprint $table) {
             $table->id();
             $table->foreignId('id_user')->constrained('users')->onDelete('cascade'); // Milik siapa [cite: 84]
+            $table->string('inisial');
             $table->string('detail_jalan'); // Detail jalan & nomor rumah [cite: 84]
             $table->string('patokan'); // Ciri fisik lokasi [cite: 85]
             $table->decimal('latitude', 10, 8); // Koordinat GPS [cite: 85]
