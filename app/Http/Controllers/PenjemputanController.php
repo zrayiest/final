@@ -2,9 +2,266 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pesanan;
+use App\Models\Alamat;
+use App\Models\Sampah;
+use App\Models\Armada;
+use App\Models\Sesi;
+use App\Models\Profil;
+use App\Models\PesananSampah;
+use App\Models\PesananItem;
+use App\Models\Extra;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class PenjemputanController extends Controller
 {
-    //
+    public function step1(Request $request)
+    {
+        $session = $request->session()->all();
+        $userId = Auth::id();
+
+        $alamats = Alamat::where('id_user', $userId)->get();
+        $profil = Profil::first();
+
+        $jadwals = Sesi::with('jadwal')
+            ->whereHas('jadwal', function ($q) {
+                $q->where('tanggal', '>=', now()->format('Y-m-d'));
+            })
+            ->get()
+            ->groupBy('id_jadwal');
+
+        return view('penjemputan.step1', compact('alamats', 'profil', 'jadwals', 'session'));
+    }
+
+    public function storeStep1(Request $request)
+    {
+        $userId = Auth::id();
+
+        $request->validate([
+            'id_alamat' => 'required|exists:alamats,id',
+            'id_slot' => 'required|exists:sesis,id',
+            'posisi_sampah' => 'nullable|string|max:255'
+        ]);
+
+        $alamat = Alamat::where('id', $request->id_alamat)
+            ->where('id_user', $userId)
+            ->firstOrFail();
+
+        $profil = Profil::first();
+        $jarak = $this->hitungJarak($profil, $alamat);
+
+        $request->session()->put([
+            'step1' => $request->only(['id_alamat', 'id_slot', 'posisi_sampah']),
+            'jarak' => $jarak
+        ]);
+
+        return redirect()->route('penjemputan.step2');
+    }
+
+    public function step2(Request $request)
+    {
+        $session = $request->session()->all();
+        $sampahs = Sampah::paginate(8);
+        return view('penjemputan.step2', compact('sampahs', 'session'));
+    }
+
+    public function storeStep2(Request $request)
+    {
+        $request->validate([
+            'sampahs' => 'required|array|min:1',
+            'sampahs.*' => 'exists:sampahs,id'
+        ]);
+
+        $request->session()->put(['step2' => $request->sampahs]);
+        return redirect()->route('penjemputan.step3');
+    }
+
+    public function step3(Request $request)
+    {
+        $session = $request->session()->all();
+        $armadas = Armada::all();
+        $extras = Extra::all();
+        return view('penjemputan.step3', compact('armadas', 'extras', 'session'));
+    }
+
+    public function storeStep3(Request $request)
+    {
+        $request->validate([
+            'id_armada' => 'nullable|exists:armadas,id',
+            'pesanan_items' => 'array',
+            'pesanan_items.*.id_extra' => 'exists:extras,id',
+            'pesanan_items.*.kuantitas' => 'integer|min:1'
+        ]);
+
+        $sessionData = $request->session()->all();
+        $armada = $request->filled('id_armada') ? Armada::find($request->id_armada) : null;
+
+        $ongkos = 0;
+        if ($armada && isset($sessionData['jarak'])) {
+            $ongkos = $sessionData['jarak'] * $armada->tarif_per_km;
+        }
+
+        $request->session()->put([
+            'step3' => [
+                'id_armada' => $request->id_armada,
+                'pesanan_items' => $request->pesanan_items ?? []
+            ],
+            'ongkos_jemput' => $ongkos
+        ]);
+
+        return redirect()->route('penjemputan.step4');
+    }
+
+    public function step4(Request $request)
+    {
+        $session = $request->session()->all();
+        return view('penjemputan.step4', compact('session'));
+    }
+
+    public function step5(Request $request)
+    {
+        $session = $request->session()->all();
+        $userId = Auth::id();
+        $kodeUnik = $this->generateKodeUnik();
+
+        $sesi = Sesi::with('jadwal')->findOrFail($session['step1']['id_slot']);
+
+        $pesanan = Pesanan::create([
+            'kode_unik' => $kodeUnik,
+            'id_user' => $userId,
+            'tipe_layanan' => 1, // Jemput
+            'id_alamat' => $session['step1']['id_alamat'],
+            'id_armada' => $session['step3']['id_armada'] ?? null,
+            'tanggal_layanan' => $sesi->jadwal->tanggal,
+            'id_slot' => $session['step1']['id_slot'],
+            'posisi_sampah' => $session['step1']['posisi_sampah'] ?? null,
+            'metode_pencairan' => 1, // Tabungan
+            'ongkos_jemput' => $session['ongkos_jemput'] ?? 0,
+            'status' => 1 // Pending
+        ]);
+
+        // Relasi sampah
+        foreach ($session['step2'] as $id_sampah) {
+            PesananSampah::create([
+                'id_pesanan' => $pesanan->id,
+                'id_sampah' => $id_sampah
+            ]);
+        }
+
+        // Relasi extra items
+        if (!empty($session['step3']['pesanan_items'])) {
+            foreach ($session['step3']['pesanan_items'] as $item) {
+                PesananItem::create([
+                    'id_pesanan' => $pesanan->id,
+                    'id_extra' => $item['id_extra'],
+                    'kuantitas' => $item['kuantitas']
+                ]);
+            }
+        }
+
+        $request->session()->forget(['step1', 'step2', 'step3', 'jarak', 'ongkos_jemput']);
+        return view('penjemputan.step5', compact('kodeUnik', 'pesanan'));
+    }
+
+    /**
+     * Hitung jarak dengan OpenRouteService
+     */
+    private function hitungJarak($profil, $alamat)
+    {
+        if (!$profil || !$alamat) {
+            return 5; // Default 5km
+        }
+
+        try {
+            $apiKey = config('services.ors.key');
+            if (!$apiKey) {
+                return 5;
+            }
+
+            $response = Http::withHeaders(['Authorization' => $apiKey])
+                ->post('https://api.openrouteservice.org/v2/directions/driving-car', [
+                    'coordinates' => [
+                        [$profil->longitude_depot, $profil->latitude_depot],
+                        [$alamat->longitude, $alamat->latitude]
+                    ]
+                ]);
+
+            if ($response->successful()) {
+                $distance = $response->json()['routes'][0]['summary']['distance'] / 1000;
+                return round($distance, 2);
+            }
+        } catch (\Exception $e) {
+            Log::error('ORS Distance Error: ' . $e->getMessage());
+        }
+
+        return 5; // Fallback
+    }
+
+    /**
+     * Generate unique kode BSIS-XXXX
+     */
+    private function generateKodeUnik()
+    {
+        do {
+            $kode = 'BSIS-' . strtoupper(Str::random(4));
+        } while (Pesanan::where('kode_unik', $kode)->exists());
+
+        return $kode;
+    }
+
+    // ========== SETOR MANDIRI ==========
+    public function setorMandiri()
+    {
+        return view('setor-mandiri.index');
+    }
+
+    public function storeSetorMandiri(Request $request)
+    {
+        $userId = Auth::id();
+
+        $request->validate([
+            'estimasi_kemasan' => 'required|integer|min:1'
+        ]);
+
+        $kodeUnik = $this->generateKodeUnik();
+        $pesanan = Pesanan::create([
+            'kode_unik' => $kodeUnik,
+            'id_user' => $userId,
+            'tipe_layanan' => 2, // Setor Mandiri
+            'estimasi_kemasan' => $request->estimasi_kemasan,
+            'metode_pencairan' => 1,
+            'ongkos_jemput' => 0,
+            'status' => 1
+        ]);
+
+        return redirect()->route('penjemputan.step5')->with('pesanan', $pesanan);
+    }
+
+    // ========== PESANAN SAYA ==========
+    public function pesananSaya()
+    {
+        $userId = Auth::id();
+        $pesanans = Pesanan::with(['alamat', 'armada', 'slot.jadwal'])
+            ->where('id_user', $userId)
+            ->latest()
+            ->paginate(10);
+
+        return view('pesanan-saya.index', compact('pesanans'));
+    }
+
+    public function batalPesanan(Pesanan $pesanan)
+    {
+        $userId = Auth::id();
+
+        if ($pesanan->id_user !== $userId || $pesanan->status !== 1) {
+            return back()->with('error', 'Tidak dapat membatalkan pesanan ini');
+        }
+
+        $pesanan->update(['status' => 5]); // Cancelled
+        return back()->with('success', 'Pesanan berhasil dibatalkan');
+    }
 }

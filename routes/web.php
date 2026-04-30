@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PenjemputanController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 
@@ -45,5 +46,23 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/profil', function () {
             return view('nasabah.profil');
         })->name('profil');
+
+        // Multi-step Penjemputan
+        Route::get('/penjemputan', [PenjemputanController::class, 'step1'])->name('penjemputan.step1');
+        Route::post('/penjemputan/step1', [PenjemputanController::class, 'storeStep1'])->name('penjemputan.store.step1');
+        Route::get('/penjemputan/step2', [PenjemputanController::class, 'step2'])->name('penjemputan.step2');
+        Route::post('/penjemputan/step2', [PenjemputanController::class, 'storeStep2'])->name('penjemputan.store.step2');
+        Route::get('/penjemputan/step3', [PenjemputanController::class, 'step3'])->name('penjemputan.step3');
+        Route::post('/penjemputan/step3', [PenjemputanController::class, 'storeStep3'])->name('penjemputan.store.step3');
+        Route::get('/penjemputan/step4', [PenjemputanController::class, 'step4'])->name('penjemputan.step4');
+        Route::get('/penjemputan/step5', [PenjemputanController::class, 'step5'])->name('penjemputan.step5');
+
+        // Setor Mandiri
+        Route::get('/setor-mandiri', [PenjemputanController::class, 'setorMandiri'])->name('setor.mandiri');
+        Route::post('/setor-mandiri', [PenjemputanController::class, 'storeSetorMandiri'])->name('setor.mandiri.store');
+
+        // Pesanan Saya
+        Route::get('/pesanan-saya', [PenjemputanController::class, 'pesananSaya'])->name('pesanan.saya');
+        Route::post('/pesanan/{pesanan}/batal', [PenjemputanController::class, 'batalPesanan'])->name('pesanan.batal');
     });
 });

@@ -1,0 +1,246 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-0">Pilih Armada & Perlengkapan</h4>
+                            <small>Tahap 3/5</small>
+                        </div>
+                        <a href="{{ route('penjemputan.step2') }}" class="btn btn-light btn-sm">
+                            <i class="fas fa-arrow-left"></i> Sebelumnya
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    {{-- SESSION DATA ATTRIBUTE --}}
+                    @php
+                    $sessionData = [
+                    'jarak' => $session['jarak'] ?? 0,
+                    'step3' => $session['step3'] ?? [],
+                    'step1' => $session['step1'] ?? []
+                    ];
+                    @endphp
+
+                    <div id="app-data"
+                        data-session="{{ json_encode($sessionData) }}"
+                        data-route="{{ route('penjemputan.store.step3') }}"
+                        style="display: none;"></div>
+
+                    {{-- Session Info --}}
+                    @if(isset($session['step1']))
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-map-marker-alt me-2"></i>Alamat:
+                            {{ Alamat::find($session['step1']['id_alamat'])?->inisial ?? 'Loading...' }}
+                        </h6>
+                        <small>Jarak: {{ $session['jarak'] ?? 0 }} km</small>
+                    </div>
+                    @endif
+
+                    <form id="step3-form" method="POST">
+                        @csrf
+                        @method('POST')
+
+                        {{-- ARMADE --}}
+                        <div class="mb-5">
+                            <h5 class="mb-3">
+                                <i class="fas fa-truck text-primary me-2"></i>Pilih Armada
+                                <span class="badge bg-secondary ms-2">(Opsional)</span>
+                            </h5>
+
+                            @if($armadas->count() > 0)
+                            <div class="row g-3">
+                                @foreach($armadas as $armada)
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="card armada-card h-100 {{ ($session['step3']['id_armada'] ?? old('id_armada')) == $armada->id ? 'border-primary bg-light shadow' : '' }}"
+                                        data-id="{{ $armada->id }}"
+                                        data-tarif="{{ $armada->tarif_per_km }}">
+                                        @if($armada->foto_armada)
+                                        <img src="{{ asset('storage/' . $armada->foto_armada) }}"
+                                            class="card-img-top" alt="{{ $armada->jenis_armada }}"
+                                            style="height: 180px; object-fit: cover;">
+                                        @endif
+                                        <div class="card-body">
+                                            <h6 class="card-title">{{ $armada->jenis_armada }}</h6>
+                                            <p class="card-text small mb-2">
+                                                <i class="fas fa-hashtag me-1"></i>{{ $armada->plat_nomor }}
+                                            </p>
+                                            <div class="mb-2">
+                                                <span class="badge bg-info">
+                                                    <i class="fas fa-boxes me-1"></i>{{ $armada->kapasitas }} kemasan
+                                                </span>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="fw-bold text-success tarif-display">
+                                                    Rp {{ number_format($armada->tarif_per_km, 0, ',', '.') }}/km
+                                                </span>
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input armada-radio"
+                                                        type="radio" name="id_armada"
+                                                        id="armada{{ $armada->id }}"
+                                                        value="{{ $armada->id }}"
+                                                        {{ ($session['step3']['id_armada'] ?? old('id_armada')) == $armada->id ? 'checked' : '' }}>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                @endforeach
+                            </div>
+                            @else
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Belum ada armada tersedia
+                            </div>
+                            @endif
+                        </div>
+
+                        {{-- EXTRA PERLENGKAPAN --}}
+                        <h5 class="mb-3">
+                            <i class="fas fa-tools text-warning me-2"></i>Perlengkapan Tambahan
+                            <span class="badge bg-light text-dark ms-2">(Opsional)</span>
+                        </h5>
+
+                        @if($extras->count() > 0)
+                        <div class="row g-3 mb-4">
+                            @foreach($extras as $extra)
+                            <div class="col-md-6 col-lg-4 col-xl-3">
+                                <div class="card extra-card h-100 p-3 border-start border-warning border-4">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="mb-1">{{ $extra->nama }}</h6>
+                                            <small class="text-muted">Tambahan untuk penjemputan</small>
+                                        </div>
+                                        <div class="input-group input-group-sm" style="max-width: 120px;">
+                                            <input type="number"
+                                                class="form-control extra-qty"
+                                                name="pesanan_items[{{ $extra->id }}][kuantitas]"
+                                                min="0" max="10"
+                                                value="{{ old('pesanan_items.' . $extra->id . '.kuantitas', 0) }}"
+                                                placeholder="0">
+                                            <span class="input-group-text">pcs</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @endforeach
+                        </div>
+                        @else
+                        <div class="alert alert-secondary">
+                            Belum ada perlengkapan tambahan
+                        </div>
+                        @endif
+
+                        {{-- Estimasi Biaya --}}
+                        <div class="card border-primary">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0"><i class="fas fa-calculator me-2"></i>Estimasi Biaya</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-6">
+                                        <small class="text-muted">Jarak</small>
+                                        <div class="h5 mb-0" id="jarak-display">-</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">Ongkos</small>
+                                        <div class="h5 mb-0 text-success" id="ongkos-display">Rp 0</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card-footer bg-light">
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ route('penjemputan.step2') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Sebelumnya
+                        </a>
+                        <button type="button" class="btn btn-primary px-4" id="nextStep3">
+                            <i class="fas fa-arrow-right me-2"></i>Selanjutnya
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .armada-card,
+    .extra-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .armada-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .armada-card.border-primary {
+        border-width: 3px !important;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 🔥 DATA DARI HTML ATTRIBUTE - 100% SAFE
+        const appData = document.getElementById('app-data');
+        const sessionData = JSON.parse(appData.dataset.session || '{}');
+
+        let currentJarak = parseFloat(sessionData.jarak) || 0;
+        let currentOngkos = 0;
+        let selectedArmadaId = sessionData.step3.id_armada || null;
+
+        // UPDATE DISPLAY JARAK
+        document.getElementById('jarak-display').textContent =
+            currentJarak.toFixed(1) + ' km';
+
+        // ARMADE RADIO CHANGE
+        document.querySelectorAll('.armada-radio').forEach(radio => {
+            radio.addEventListener('change', function() {
+                selectedArmadaId = this.value;
+                calculateOngkos();
+            });
+        });
+
+        // EXTRA QUANTITY CHANGE (FUTURE)
+        document.querySelectorAll('.extra-qty').forEach(input => {
+            input.addEventListener('input', function() {
+                // Handle extra calculation later
+            });
+        });
+
+        function calculateOngkos() {
+            if (selectedArmadaId && currentJarak > 0) {
+                // Ambil tarif dari data attribute
+                const armadaCard = document.querySelector(`[data-id="${selectedArmadaId}"]`);
+                const tarifPerKm = parseInt(armadaCard?.dataset.tarif) || 5000;
+                currentOngkos = currentJarak * tarifPerKm;
+            } else {
+                currentOngkos = 0;
+            }
+
+            document.getElementById('ongkos-display').textContent =
+                'Rp ' + new Intl.NumberFormat('id-ID').format(currentOngkos);
+        }
+
+        // NEXT BUTTON
+        document.getElementById('nextStep3').addEventListener('click', function() {
+            const form = document.getElementById('step3-form');
+            form.action = appData.dataset.route;
+            form.submit();
+        });
+
+        // INIT
+        calculateOngkos();
+    });
+</script>
+@endsection

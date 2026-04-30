@@ -31,4 +31,8 @@ return [
         ],
     ],
 
+    'ors' => [
+        'key' => env('ORS_KEY'),
+    ],
+
 ];
