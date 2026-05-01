@@ -219,17 +219,30 @@
         });
 
         function calculateOngkos() {
-            if (selectedArmadaId && currentJarak > 0) {
-                // Ambil tarif dari data attribute
-                const armadaCard = document.querySelector(`[data-id="${selectedArmadaId}"]`);
-                const tarifPerKm = parseInt(armadaCard?.dataset.tarif) || 5000;
-                currentOngkos = currentJarak * tarifPerKm;
-            } else {
-                currentOngkos = 0;
-            }
+            const selectedArmadaId = document.querySelector('input[name="id_armada"]:checked')?.value;
 
-            document.getElementById('ongkos-display').textContent =
-                'Rp ' + new Intl.NumberFormat('id-ID').format(currentOngkos);
+            if (selectedArmadaId) {
+                // ✅ FIXED - Tambah headers CSRF
+                fetch(`/api/armada/${selectedArmadaId}/tarif?jarak=${currentJarak}`, {
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            document.getElementById('ongkos-display').textContent = data.formatted;
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Ongkos error:', error);
+                        document.getElementById('ongkos-display').textContent = 'Rp 0';
+                    });
+            } else {
+                document.getElementById('ongkos-display').textContent = 'Rp 0';
+            }
         }
 
         // NEXT BUTTON

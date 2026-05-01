@@ -3,6 +3,8 @@
 use App\Http\Controllers\PenjemputanController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
+use App\Models\Armada;
+use Illuminate\Support\Facades\Request;
 
 // --- RUTE PUBLIK ---
 Route::get('/', function () {
@@ -25,6 +27,18 @@ Route::post('/register', [UserController::class, 'register'])->name('register');
 
 Route::post('/logout', [UserController::class, 'logout'])->name('logout');
 
+Route::middleware('auth')->get('/api/armada/{armada}/tarif', function (Armada $armada, Request $request) {
+    $jarak = (float) $request->query('jarak', 0);
+    $ongkos = $jarak * $armada->tarif_per_km;
+
+    return response()->json([
+        'success' => true,
+        'ongkos' => round($ongkos, 0),
+        'formatted' => 'Rp ' . number_format(round($ongkos, 0), 0, ',', '.'), // ✅ FIXED!
+        'jarak' => $jarak,
+        'tarif_per_km' => $armada->tarif_per_km
+    ]);
+})->name('api.armada.tarif');
 
 // --- RUTE TERPROTEKSI (Harus Login) ---
 Route::middleware(['auth'])->group(function () {
