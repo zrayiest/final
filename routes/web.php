@@ -48,7 +48,15 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/dashboard', function () {
             return view('admin.dashboard');
         });
-        // Tambahkan rute admin lainnya di sini (T6)
+        Route::prefix('penjadwalan')->name('penjadwalan.')->group(function () {
+            Route::get('/', function () {
+                return view('admin.penjadwalan.index');
+            })->name('index');
+
+            Route::get('/create', function () {
+                return view('admin.penjadwalan.create');
+            })->name('create');
+        });
     });
 
     // Khusus Nasabah
