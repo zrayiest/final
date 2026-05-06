@@ -10,7 +10,6 @@
     <style>
         body {
             padding-top: 56px;
-            /* biar gak ketutup navbar */
         }
 
         @media (max-width: 768px) {
