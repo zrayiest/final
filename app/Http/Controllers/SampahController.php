@@ -26,7 +26,7 @@ class SampahController extends Controller
             $query->orderBy('created_at', 'desc');
         }
 
-        $all_sampah = $query->paginate(10)->withQueryString();
+        $all_sampah = $query->paginate(5)->withQueryString();
         return view('admin.sampah.index', compact('all_sampah'));
     }
 

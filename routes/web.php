@@ -48,7 +48,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['role:2'])->prefix('admin')->group(function () {
         Route::get('/dashboard', function () {
             return view('admin.dashboard');
-        });
+        })->name('admin.dashboard');
         Route::resource('sampah', SampahController::class);
         Route::prefix('penjadwalan')->name('penjadwalan.')->group(function () {
             Route::get('/', function () {

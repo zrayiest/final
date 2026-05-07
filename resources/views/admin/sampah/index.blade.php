@@ -19,23 +19,23 @@
                 <div class="row">
                     <div class="col-md-6">
                         <div class="mb-3">
-                            <label>Nama Sampah</label>
+                            <label class="form-label required">Nama Sampah</label>
                             <input type="text" name="nama_sampah" id="input_nama" class="form-control" required>
                         </div>
                         <div class="mb-3">
-                            <label>Harga (per kg)</label>
+                            <label class="form-label required">Harga (per kg)</label>
                             {{-- Input ini hanya untuk tampilan (ada titiknya) --}}
                             <input type="text" id="harga_display" class="form-control" placeholder="Contoh: 1.500" required>
                             {{-- Input ini yang dikirim ke database (angka bersih) --}}
                             <input type="hidden" name="harga" id="input_harga">
                         </div>
                     </div>
-                    <div class="col-md-6 text-center">
+                    <div class="col-md-6">
                         <div class="mb-3">
-                            <label class="d-block text-start">Foto Sampah</label>
-                            <input type="file" name="foto_sampah" id="foto_sampah" class="form-control" onchange="previewImage()" accept="image/*">
+                            <label class="form-label required">Foto Sampah</label>
+                            <input type="file" name="foto_sampah" id="foto_sampah" class="form-control" onchange="previewImage()" accept="image/*" required>
                         </div>
-                        <div class=" mt-2">
+                        <div class=" mt-2 text-center">
                             <img id="img-preview" src="{{ asset('images/no-image.png') }}" class="img-thumbnail" style="max-height: 150px;">
                         </div>
                     </div>

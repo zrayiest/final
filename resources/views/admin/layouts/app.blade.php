@@ -35,6 +35,12 @@
             border-radius: 8px;
             border: 1px solid #feb2b2;
         }
+
+        label.required::after {
+            content: " *";
+            color: red;
+            font-weight: bold;
+        }
     </style>
 </head>
 
