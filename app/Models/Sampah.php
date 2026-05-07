@@ -13,4 +13,17 @@ class Sampah extends Model
         'harga',
         'foto_sampah',
     ];
+
+    protected $casts = [
+        'harga' => 'decimal:0',
+    ];
+
+    public function getUrlFotoAttribute()
+    {
+        if ($this->foto_sampah) {
+            return asset('storage/uploads/sampah/' . $this->foto_sampah);
+        }
+
+        return asset('images/no-image.png');
+    }
 }

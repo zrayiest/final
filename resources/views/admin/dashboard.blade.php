@@ -319,7 +319,7 @@
 </div>
 @endsection
 
-@push('scripts')
+@push('script')
 <script>
     let timeInterval;
 

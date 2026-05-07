@@ -62,7 +62,7 @@
                 <ul class="list-unstyled ps-2">
 
                     <li class="text-white mt-2 small">Data Operasional</li>
-                    <li><a href="#" class="nav-link text-white ps-3">Daftar Sampah</a></li>
+                    <li><a href="{{ route('sampah.index')}}" class="nav-link text-white ps-3 {{ request()->routeIs('sampah.*') ? 'active' : '' }}">Daftar Sampah</a></li>
                     <li><a href="#" class="nav-link text-white ps-3">Jadwal & Sesi</a></li>
                     <li><a href="#" class="nav-link text-white ps-3">Data Armada</a></li>
                     <li><a href="#" class="nav-link text-white ps-3">Perlengkapan</a></li>
@@ -78,9 +78,3 @@
 
     </ul>
 </div>
-
-
-<!-- <a href="{{ route('faq.index') }}"
-    class="nav-link text-white ps-3 {{ request()->routeIs('faq.*') ? 'active' : '' }}">
-    FAQ
-</a> -->
