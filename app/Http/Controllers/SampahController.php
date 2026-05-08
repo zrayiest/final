@@ -25,8 +25,12 @@ class SampahController extends Controller
         } else {
             $query->orderBy('created_at', 'desc');
         }
-
         $all_sampah = $query->paginate(5)->withQueryString();
+
+        if ($request->ajax()) {
+            return view('admin.sampah.table', compact('all_sampah'))->render();
+        }
+
         return view('admin.sampah.index', compact('all_sampah'));
     }
 
