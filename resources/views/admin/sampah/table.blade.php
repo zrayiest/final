@@ -31,7 +31,7 @@
             </tr>
             @empty
             <tr>
-                <td colspan="4" class="text-center py-4 text-muted">Data sampah tidak ditemukan.</td>
+                <td colspan="4" class="text-center py-4 text-muted">Data tidak ditemukan.</td>
             </tr>
             @endforelse
         </tbody>

@@ -20,7 +20,7 @@
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label required">Nama Sampah</label>
-                            <input type="text" name="nama_sampah" id="input_nama" class="form-control" required>
+                            <input type="text" name="nama_sampah" id="input_nama" class="form-control" autofocus required>
                         </div>
                         <div class="mb-3">
                             <label class="form-label required">Harga (per kg)</label>
@@ -135,6 +135,7 @@
         // 3. UPDATE FUNGSI EDIT (Agar menyesuaikan format rupiah)
         function btnEdit(id, nama, harga, foto) {
             document.getElementById('form-title').innerText = 'Edit Data Sampah';
+            document.getElementById('input_nama').focus();
             document.getElementById('input_nama').value = nama;
 
             // Isi harga ke input display (dengan format) dan input hidden (angka bersih)
@@ -164,6 +165,7 @@
             document.getElementById('btn-submit').innerText = 'Simpan Data';
             document.getElementById('btn-submit').classList.replace('btn-success', 'btn-primary');
             document.getElementById('btn-cancel').classList.add('d-none');
+            document.getElementById('input_nama').focus();
         }
 
         // AJAX SEARCH + SORT

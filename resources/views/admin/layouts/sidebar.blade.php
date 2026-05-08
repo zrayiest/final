@@ -118,7 +118,7 @@
                         </li>
 
                         <li><a href="#" class="nav-link text-white ps-3" style="font-size: 0.95rem;">Info</a></li>
-                        <li><a href="#" class="nav-link text-white ps-3" style="font-size: 0.95rem;">FAQ</a></li>
+                        <li><a href="{{ route('faq.index')}}" class="nav-link text-white ps-3 {{ request()->routeIs('faq.*') ? 'active' : ''}}" style="font-size: 0.95rem;">FAQ</a></li>
 
                     </ul>
                 </div>
