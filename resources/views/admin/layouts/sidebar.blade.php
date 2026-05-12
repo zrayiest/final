@@ -111,6 +111,7 @@
                         <li><a href="{{ route('armada.index') }}" class="nav-link text-white ps-3 {{ request()->routeIs('armada.*') ? 'active' : '' }}" style="font-size: 0.95rem;">Data Armada</a></li>
                         <li><a href="{{ route('extra.index') }}" class="nav-link text-white ps-3 {{ request()->routeIs('extra.*') ? 'active' : '' }}" style="font-size: 0.95rem;">Perlengkapan</a></li>
                         <li><a href="#" class="nav-link text-white ps-3" style="font-size: 0.95rem;">Laporan</a></li>
+                        <li><a href="#" class="nav-link text-white ps-3" style="font-size: 0.95rem;">SDM</a></li>
 
                         <!-- Header Kategori 2 -->
                         <li class="text-secondary mt-4 mb-2 ms-3 fw-bold text-uppercase" style="font-size: 0.85rem; letter-spacing: 1px;">
