@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('jadwals', function (Blueprint $table) {
             $table->id();
             $table->string('hari'); // Nama hari (Senin, Selasa, dsb) [cite: 152]
-            $table->integer('status_libur')->default(0); // 0=Buka, 1=Libur [cite: 152]
+            $table->boolean('status_libur')->default(false); // true=Libur, false=Buka [cite: 152]
             $table->timestamps();
         });
     }
