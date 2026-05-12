@@ -10,9 +10,9 @@ class Sesi extends Model
     protected $fillable = ['id_jadwal', 'jam_buka', 'jam_tutup', 'kouta_slot'];
 
     protected $casts = [
-        'jam_buka' => 'datetime:H:i', // Cast ke format waktu
-        'jam_tutup' => 'datetime:H:i', // Cast ke format waktu
-        'kouta_slot' => 'integer', // Cast ke integer
+        'jam_buka' => 'string',
+        'jam_tutup' => 'string',
+        'kouta_slot' => 'integer',
     ];
 
     public function jadwal()

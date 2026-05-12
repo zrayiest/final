@@ -7,7 +7,7 @@ use App\Http\Controllers\SampahController;
 use App\Http\Controllers\ExtraController;
 use App\Http\Controllers\ArmadaController;
 use App\Http\Controllers\JadwalController;
-use app\Http\Controllers\SesiController;
+use App\Http\Controllers\SesiController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Models\Armada;

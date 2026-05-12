@@ -24,21 +24,20 @@ class SesiController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'id_jadwal'   => 'required|exists:jadwals,id',
-            'jam_buka'    => 'required',
-            'jam_tutup'   => 'required|after:jam_buka',
-            'kouta_slot'  => 'required|integer|min:1',
+            'id_jadwal' => 'required',
+            'jam_buka' => 'required',
+            'jam_tutup' => 'required',
+            'kouta_slot' => 'required|numeric',
         ]);
 
         Sesi::create([
-            'id_jadwal'  => $request->id_jadwal,
-            'jam_buka'   => $request->jam_buka,
-            'jam_tutup'  => $request->jam_tutup,
+            'id_jadwal' => $request->id_jadwal,
+            'jam_buka' => $request->jam_buka,
+            'jam_tutup' => $request->jam_tutup,
             'kouta_slot' => $request->kouta_slot,
         ]);
 
-        return redirect()
-            ->route('jadwal.index')
+        return redirect()->back()
             ->with('success', 'Sesi berhasil ditambahkan!');
     }
 
