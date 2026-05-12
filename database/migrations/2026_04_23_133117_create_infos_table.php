@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('infos', function (Blueprint $table) {
             $table->id();
             $table->string('isi'); // Teks informasi/pengumuman [cite: 162]
-            $table->integer('status_aktif')->default(1); // 1=Tampil, 0=Sembunyi [cite: 162]
+            $table->boolean('status_aktif')->default(true); // 1=Tampil, 0=Sembunyi [cite: 162]
             $table->timestamps();
         });
     }

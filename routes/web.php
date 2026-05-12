@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\FaqController;
+use App\Http\Controllers\InfoController;
 use App\Http\Controllers\PenjemputanController;
 use App\Http\Controllers\SampahController;
 use Illuminate\Support\Facades\Route;
@@ -52,6 +53,7 @@ Route::middleware(['auth'])->group(function () {
         })->name('admin.dashboard');
         Route::resource('sampah', SampahController::class);
         Route::resource('faq', FaqController::class);
+        Route::resource('info', InfoController::class);
         Route::prefix('penjadwalan')->name('penjadwalan.')->group(function () {
             Route::get('/', function () {
                 return view('admin.penjadwalan.index');
