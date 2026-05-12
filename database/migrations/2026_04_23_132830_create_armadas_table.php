@@ -13,7 +13,7 @@ return new class extends Migration
             $table->string('jenis_armada'); // Contoh: Tossa, Pick-up [cite: 94]
             $table->string('plat_nomor'); // Plat nomor kendaraan [cite: 94]
             $table->integer('kapasitas'); // Kapasitas maksimal (kemasan/karung) [cite: 95]
-            $table->decimal('tarif_per_km', 10, 2); // Acuan tarif dasar [cite: 95]
+            $table->decimal('tarif_per_km', 12, 0); // Acuan tarif dasar [cite: 95]
             $table->string('foto_armada')->nullable(); // Link/file foto untuk UI [cite: 96]
             $table->timestamps();
         });

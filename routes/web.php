@@ -5,6 +5,7 @@ use App\Http\Controllers\InfoController;
 use App\Http\Controllers\PenjemputanController;
 use App\Http\Controllers\SampahController;
 use App\Http\Controllers\ExtraController;
+use App\Http\Controllers\ArmadaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Models\Armada;
@@ -56,6 +57,7 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('faq', FaqController::class);
         Route::resource('info', InfoController::class);
         Route::resource('extra', ExtraController::class);
+        Route::resource('armada', ArmadaController::class);
         Route::prefix('penjadwalan')->name('penjadwalan.')->group(function () {
             Route::get('/', function () {
                 return view('admin.penjadwalan.index');
