@@ -109,7 +109,7 @@
                         </li>
                         <li><a href="#" class="nav-link text-white ps-3" style="font-size: 0.95rem;">Jadwal & Sesi</a></li>
                         <li><a href="#" class="nav-link text-white ps-3" style="font-size: 0.95rem;">Data Armada</a></li>
-                        <li><a href="#" class="nav-link text-white ps-3" style="font-size: 0.95rem;">Perlengkapan</a></li>
+                        <li><a href="{{ route('extra.index') }}" class="nav-link text-white ps-3 {{ request()->routeIs('extra.*') ? 'active' : '' }}" style="font-size: 0.95rem;">Perlengkapan</a></li>
                         <li><a href="#" class="nav-link text-white ps-3" style="font-size: 0.95rem;">Laporan</a></li>
 
                         <!-- Header Kategori 2 -->
