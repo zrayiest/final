@@ -15,7 +15,7 @@
             </a>
 
             <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="#">Profile</a></li>
+                <li><a class="dropdown-item" href="{{ route('profil.index') }}">Profile</a></li>
                 <form action="{{ route('logout') }}" method="post">
                     @csrf
                     <button class="dropdown-item" type="submit">Logout</button>
