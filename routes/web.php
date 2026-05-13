@@ -7,6 +7,7 @@ use App\Http\Controllers\SampahController;
 use App\Http\Controllers\ExtraController;
 use App\Http\Controllers\ArmadaController;
 use App\Http\Controllers\JadwalController;
+use App\Http\Controllers\NasabahController;
 use App\Http\Controllers\PetugasController;
 use App\Http\Controllers\SesiController;
 use Illuminate\Support\Facades\Route;
@@ -64,6 +65,7 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('jadwal', JadwalController::class);
         Route::resource('sesi', SesiController::class);
         Route::resource('petugas', PetugasController::class);
+        Route::resource('nasabah', NasabahController::class);
         Route::prefix('penjadwalan')->name('penjadwalan.')->group(function () {
             Route::get('/', function () {
                 return view('admin.penjadwalan.index');

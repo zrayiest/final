@@ -6,7 +6,8 @@ request()->routeIs('armada.*') ||
 request()->routeIs('extra.*') ||
 request()->routeIs('info.*') ||
 request()->routeIs('faq.*') ||
-request()->routeIs('petugas.*');
+request()->routeIs('petugas.*') ||
+request()->routeIs('nasabah.*');
 @endphp
 
 <style>
@@ -151,8 +152,8 @@ request()->routeIs('petugas.*');
                         </li>
 
                         <li>
-                            <a href="#"
-                                class="nav-link text-white ps-3">
+                            <a href="{{ route('nasabah.index') }}"
+                                class="nav-link text-white ps-3 {{ request()->routeIs('nasabah.*') ? 'active' : '' }}">
                                 Nasabah
                             </a>
                         </li>
