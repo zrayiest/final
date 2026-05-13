@@ -18,7 +18,6 @@ class AdminSeeder extends Seeder
                 'name' => 'Administrator',
                 'password' => Hash::make('admin123'),
                 'no_telp' => '08123456789',
-                'kategori_nasabah' => 1,
                 'role' => User::ROLE_ADMIN,
             ]
         );

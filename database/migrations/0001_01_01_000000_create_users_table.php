@@ -16,9 +16,9 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->string('no_telp')->nullable(); // Nomor WhatsApp [cite: 78]
-            $table->integer('kategori_nasabah')->comment('1=Individu, 2=Instansi'); // [cite: 78]
+            $table->string('password')->nullable(); // Bisa null untuk pengguna yang mendaftar lewat Google/Facebook
+            $table->string('no_telp'); // Nomor WhatsApp [cite: 78]
+            $table->integer('kategori_nasabah')->comment('1=Individu, 2=Instansi')->nullable(); // [cite: 78]
             $table->string('nama_bank')->nullable(); // [cite: 78]
             $table->string('no_rekening')->nullable(); // Untuk pencairan dana [cite: 78]
             $table->string('no_buku_tabungan')->nullable(); // Nomor buku BSIS [cite: 79]

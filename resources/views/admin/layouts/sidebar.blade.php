@@ -5,7 +5,8 @@ request()->routeIs('jadwal.*') ||
 request()->routeIs('armada.*') ||
 request()->routeIs('extra.*') ||
 request()->routeIs('info.*') ||
-request()->routeIs('faq.*');
+request()->routeIs('faq.*') ||
+request()->routeIs('petugas.*');
 @endphp
 
 <style>
@@ -137,9 +138,22 @@ request()->routeIs('faq.*');
                             </a>
                         </li>
 
+                        <li class="text-secondary mt-4 mb-2 ms-3 fw-bold text-uppercase"
+                            style="font-size: 0.85rem; letter-spacing: 1px;">
+                            Manajemen User
+                        </li>
+
                         <li>
-                            <a href="#" class="nav-link text-white ps-3">
-                                SDM
+                            <a href="{{ route('petugas.index') }}"
+                                class="nav-link text-white ps-3 {{ request()->routeIs('petugas.*') ? 'active' : '' }}">
+                                Petugas
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="#"
+                                class="nav-link text-white ps-3">
+                                Nasabah
                             </a>
                         </li>
 
