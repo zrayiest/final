@@ -55,50 +55,80 @@
 
                             @if($armadas->count() > 0)
                             <div class="row g-3">
+
                                 @foreach($armadas as $armada)
-                                <div class="col-md-6 col-lg-4">
-                                    <div class="card armada-card h-100 {{ ($session['step3']['id_armada'] ?? old('id_armada')) == $armada->id ? 'border-primary bg-light shadow' : '' }}"
+                                <div class="col-6 col-md-6 col-lg-4">
+
+                                    <div class="card armada-card h-100 selectable-card position-relative
+                                        {{ ($session['step3']['id_armada'] ?? old('id_armada')) == $armada->id ? 'selected' : '' }}"
                                         data-id="{{ $armada->id }}"
                                         data-tarif="{{ $armada->tarif_per_km }}">
+
+                                        <!-- CHECK ICON -->
+                                        <div class="check-icon position-absolute top-0 end-0 p-2">
+                                            <i class="fas fa-check-circle"></i>
+                                        </div>
+
+                                        <!-- IMAGE -->
                                         @if($armada->foto_armada)
                                         <img src="{{ $armada->url_foto }}"
                                             class="card-img-top"
-                                            alt="{{ $armada->jenis_armada }}"
+                                            alt="{{ $armada->jenis_kendaraan }}"
+                                            style="height: 180px; object-fit: cover;">
+                                        @else
+                                        <img src="{{ asset('images/no-image.png') }}"
+                                            class="card-img-top"
                                             style="height: 180px; object-fit: cover;">
                                         @endif
+
                                         <div class="card-body">
-                                            <h6 class="card-title">{{ $armada->jenis_armada }}</h6>
-                                            <p class="card-text small mb-2">
-                                                <i class="fas fa-hashtag me-1"></i>{{ $armada->plat_nomor }}
+
+                                            <h6 class="card-title fw-bold">
+                                                {{ $armada->jenis_kendaraan }}
+                                            </h6>
+
+                                            <p class="card-text small mb-2 text-muted">
+                                                <i class="fas fa-hashtag me-1"></i>
+                                                {{ $armada->plat_nomor }}
                                             </p>
+
                                             <div class="mb-2">
                                                 <span class="badge bg-info">
-                                                    <i class="fas fa-boxes me-1"></i>{{ $armada->kapasitas }} kemasan
+                                                    <i class="fas fa-boxes me-1"></i>
+                                                    {{ $armada->kapasitas }} kemasan
                                                 </span>
                                             </div>
+
                                             <div class="d-flex justify-content-between align-items-center">
+
                                                 <span class="fw-bold text-success tarif-display">
                                                     Rp {{ number_format($armada->tarif_per_km, 0, ',', '.') }}/km
                                                 </span>
-                                                <div class="form-check form-switch">
-                                                    <input class="form-check-input armada-radio"
-                                                        type="radio" name="id_armada"
-                                                        id="armada{{ $armada->id }}"
-                                                        value="{{ $armada->id }}"
-                                                        {{ ($session['step3']['id_armada'] ?? old('id_armada')) == $armada->id ? 'checked' : '' }}>
-                                                </div>
+
+                                                <!-- RADIO HIDDEN (UX ONLY) -->
+                                                <input class="form-check-input armada-radio d-none"
+                                                    type="radio"
+                                                    name="id_armada"
+                                                    id="armada{{ $armada->id }}"
+                                                    value="{{ $armada->id }}"
+                                                    {{ ($session['step3']['id_armada'] ?? old('id_armada')) == $armada->id ? 'checked' : '' }}>
+
                                             </div>
                                         </div>
                                     </div>
+
                                 </div>
                                 @endforeach
+
                             </div>
                             @else
                             <div class="alert alert-warning">
-                                <i class="fas fa-exclamation-triangle"></i>
+                                <i class="fas fa-exclamation-triangle me-1"></i>
                                 Belum ada armada tersedia
                             </div>
                             @endif
+
+                            {{ $armadas->links() }}
                         </div>
 
                         {{-- EXTRA PERLENGKAPAN --}}
@@ -173,22 +203,41 @@
     </div>
 </div>
 
+@endsection
+
+@push('styles')
 <style>
-    .armada-card,
-    .extra-card {
-        transition: all 0.3s ease;
+    .armada-card {
         cursor: pointer;
+        transition: 0.2s ease;
+        border: 2px solid transparent;
     }
 
     .armada-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
     }
 
-    .armada-card.border-primary {
-        border-width: 3px !important;
+    .armada-card.selected {
+        border: 2px solid #0d6efd;
+        background: #f0f6ff;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+    }
+
+    .check-icon {
+        display: none;
+        color: #0d6efd;
+        font-size: 1.5rem;
+    }
+
+    .armada-card.selected .check-icon {
+        display: block;
     }
 </style>
+@endpush
+
+@push('script')
+
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -255,6 +304,27 @@
 
         // INIT
         calculateOngkos();
+
+        document.querySelectorAll('.armada-card').forEach(card => {
+            card.addEventListener('click', function() {
+
+                // reset semua
+                document.querySelectorAll('.armada-card').forEach(c => {
+                    c.classList.remove('selected');
+                });
+
+                // set selected
+                this.classList.add('selected');
+
+                // sync radio
+                const id = this.dataset.id;
+                const radio = document.getElementById('armada' + id);
+
+                if (radio) {
+                    radio.checked = true;
+                }
+            });
+        });
     });
 </script>
-@endsection
+@endpush

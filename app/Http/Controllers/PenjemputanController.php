@@ -153,7 +153,9 @@ class PenjemputanController extends Controller
             'step1' => session('step1'),
             'step2' => session('step2'),
             'jarak' => session('jarak'),
-            'armadas' => Armada::all(),
+            'armadas' => Armada::latest()
+                ->paginate(6)
+                ->withQueryString(),
             'extras' => Extra::all(),
         ];
 
