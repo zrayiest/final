@@ -21,5 +21,17 @@ class AdminSeeder extends Seeder
                 'role' => User::ROLE_ADMIN,
             ]
         );
+
+        User::updateOrCreate(
+            [
+                'email' => 'nasabah@gmail.com'
+            ],
+            [
+                'name' => 'Nasabah',
+                'password' => Hash::make('nasabah123'),
+                'no_telp' => '08123456789',
+                'role' => User::ROLE_NASABAH,
+            ]
+        );
     }
 }

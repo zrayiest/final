@@ -2,126 +2,305 @@
 
 @section('content')
 <div class="container py-5">
+
     <div class="row justify-content-center">
+
         <div class="col-lg-8">
-            <div class="card shadow">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">Penjemputan Sampah</h4>
-                    <small>Tahap 1/5: Alamat & Waktu</small>
-                </div>
-                <div class="card-body">
-                    {{-- Card Alamat --}}
-                    <div class="card mb-4 border-primary">
-                        <div class="card-header bg-light">
-                            <h6 class="mb-0"><i class="fas fa-map-marker-alt"></i> Detail Penjemputan & Tujuan</h6>
-                        </div>
-                        <div class="card-body">
-                            <div class="row mb-3">
-                                <div class="col-md-8">
-                                    <h6>{{ auth()->user()->name }}</h6>
-                                    <small class="text-muted">{{ auth()->user()->phone ?? 'Tidak ada nomor' }}</small>
-                                </div>
-                            </div>
 
-                            {{-- Alamat tersimpan --}}
-                            <div class="row mb-3">
-                                @foreach($alamats as $alamat)
-                                <div class="col-md-6 mb-2">
-                                    <div class="card alamat-card {{ old('id_alamat') == $alamat->id ? 'border-primary shadow-sm' : '' }}">
-                                        <div class="card-body p-3">
-                                            <div class="d-flex justify-content-between align-items-start">
-                                                <div>
-                                                    <h6 class="mb-1">{{ $alamat->inisial }}</h6>
-                                                    <p class="mb-1 small">{{ $alamat->detail_jalan }}</p>
-                                                    <small class="text-muted">{{ $alamat->patokan }}</small>
-                                                </div>
-                                                <div class="form-check">
-                                                    <input class="form-check-input" type="radio" name="id_alamat"
-                                                        id="alamat{{ $alamat->id }}" value="{{ $alamat->id }}"
-                                                        {{ old('id_alamat') == $alamat->id ? 'checked' : '' }}>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                @endforeach
-                            </div>
+            <div class="card shadow-sm border-0">
 
-                            {{-- Tujuan --}}
-                            <div class="alert alert-info">
-                                <strong>Tujuan:</strong> {{ $profil->nama_instansi }}<br>
-                                <small>{{ $profil->alamat }}</small>
-                            </div>
+                {{-- HEADER --}}
+                <div class="card-header bg-primary text-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1">Penjemputan Sampah</h5>
+                            <small>Tahap 1 dari 5 • Alamat & Jadwal</small>
+                        </div>
 
-                            {{-- Keterangan rumah --}}
-                            <div class="mb-3">
-                                <label class="form-label">Keterangan lokasi sampah</label>
-                                <textarea class="form-control" name="posisi_sampah" rows="2"
-                                    placeholder="Contoh: Di depan rumah, di garasi, dll">{{ old('posisi_sampah') }}</textarea>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Card Tanggal & Slot --}}
-                    <div class="card">
-                        <div class="card-header bg-light">
-                            <h6 class="mb-0"><i class="fas fa-calendar"></i> Pilih Tanggal & Waktu</h6>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                @foreach($jadwals as $tanggal => $sesis)
-                                <div class="col-md-6 mb-3">
-                                    <div class="card tanggal-card">
-                                        <div class="card-header bg-light">
-                                            <h6>{{ \Carbon\Carbon::parse($tanggal)->format('d M Y') }}</h6>
-                                        </div>
-                                        <div class="card-body">
-                                            @foreach($sesis as $sesi)
-                                            <div class="form-check mb-2">
-                                                <input class="form-check-input slot-radio" type="radio"
-                                                    name="id_slot" id="slot{{ $sesi->id }}" value="{{ $sesi->id }}"
-                                                    data-kouta="{{ $sesi->kouta_slot }}" {{ old('id_slot') == $sesi->id ? 'checked' : '' }}
-                                                    {{ $sesi->kouta_slot <= 0 ? 'disabled' : '' }}>
-                                                <label class="form-check-label" for="slot{{ $sesi->id }}">
-                                                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $sesi->jam_buka)->format('H:i') }} -
-                                                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $sesi->jam_tutup)->format('H:i') }}
-                                                    <span class="badge {{ $sesi->kouta_slot > 5 ? 'bg-success' : 'bg-warning' }} ms-2">
-                                                        {{ $sesi->kouta_slot }} slot
-                                                    </span>
-                                                </label>
-                                            </div>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                </div>
-                                @endforeach
-                            </div>
-                        </div>
+                        <span class="badge bg-light text-primary">
+                            Step 1
+                        </span>
                     </div>
                 </div>
-                <div class="card-footer bg-light">
+
+                <div class="card-body p-4">
+
+                    {{-- =========================
+                        ALAMAT
+                    ========================== --}}
+                    <div class="mb-5">
+
+                        <div class="mb-3">
+                            <h6 class="fw-bold mb-1">
+                                Alamat Penjemputan
+                            </h6>
+
+                            <small class="text-muted">
+                                Pilih alamat yang akan digunakan untuk penjemputan
+                            </small>
+                        </div>
+
+                        <div class="row g-3">
+
+                            @foreach($alamats as $alamat)
+
+                            <div class="col-md-6">
+
+                                <input
+                                    type="radio"
+                                    class="btn-check"
+                                    name="id_alamat"
+                                    form="step1-form"
+                                    id="alamat{{ $alamat->id }}"
+                                    value="{{ $alamat->id }}"
+                                    autocomplete="off"
+                                    {{ old('id_alamat') == $alamat->id ? 'checked' : '' }}>
+
+                                <label
+                                    class="card h-100 border alamat-option"
+                                    for="alamat{{ $alamat->id }}"
+                                    style="cursor:pointer;">
+
+                                    <div class="card-body">
+
+                                        <div class="d-flex justify-content-between">
+
+                                            <div>
+
+                                                <h6 class="mb-1">
+                                                    {{ $alamat->inisial ?: 'Alamat' }}
+                                                </h6>
+
+                                                <div class="small text-muted mb-2">
+                                                    {{ $alamat->detail_jalan ?: 'Alamat tidak tersedia' }}
+                                                </div>
+
+                                                <small class="text-secondary">
+                                                    {{ $alamat->patokan ?: '-' }}
+                                                </small>
+
+                                            </div>
+
+                                            <div>
+                                                <span class="badge bg-light text-dark">
+                                                    Pilih
+                                                </span>
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </label>
+
+                            </div>
+
+                            @endforeach
+
+                        </div>
+
+                    </div>
+
+                    {{-- =========================
+                        TUJUAN
+                    ========================== --}}
+                    <div class="mb-5">
+
+                        <div class="card bg-light border-0">
+
+                            <div class="card-body">
+
+                                <small class="text-muted d-block mb-1">
+                                    Tujuan Penjemputan
+                                </small>
+
+                                <h6 class="mb-1">
+                                    {{ $profil->nama_instansi }}
+                                </h6>
+
+                                <small class="text-secondary">
+                                    {{ $profil->alamat }}
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {{-- =========================
+                        KETERANGAN
+                    ========================== --}}
+                    <div class="mb-5">
+
+                        <label class="form-label fw-semibold">
+                            Keterangan Lokasi Sampah
+                        </label>
+
+                        <textarea
+                            class="form-control"
+                            name="posisi_sampah"
+                            form="step1-form"
+                            rows="3"
+                            placeholder="Contoh: di teras rumah, dekat pagar, depan garasi...">{{ old('posisi_sampah') }}</textarea>
+
+                    </div>
+
+                    {{-- =========================
+                        JADWAL
+                    ========================== --}}
+                    <div>
+
+                        <div class="mb-3">
+
+                            <h6 class="fw-bold mb-1">
+                                Jadwal Penjemputan
+                            </h6>
+
+                            <small class="text-muted">
+                                Pilih tanggal dan jam yang tersedia
+                            </small>
+
+                        </div>
+
+                        @foreach($jadwals as $item)
+
+                        <div class="border rounded-3 p-3 mb-3">
+
+                            {{-- TANGGAL --}}
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                                <div>
+
+                                    <div class="fw-semibold">
+                                        {{ \Carbon\Carbon::parse($item['tanggal'])->translatedFormat('l') }}
+                                    </div>
+
+                                    <small class="text-muted">
+                                        {{ \Carbon\Carbon::parse($item['tanggal'])->format('d M Y') }}
+                                    </small>
+
+                                </div>
+
+                                @if($item['disabled'])
+
+                                <span class="badge bg-danger-subtle text-danger border">
+                                    Tutup
+                                </span>
+
+                                @else
+
+                                <span class="badge bg-success-subtle text-success border">
+                                    Buka
+                                </span>
+
+                                @endif
+
+                            </div>
+
+                            {{-- SLOT --}}
+                            @if(!$item['disabled'])
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                @foreach($item['sesis'] as $sesi)
+
+                                <input
+                                    type="radio"
+                                    class="btn-check"
+                                    name="jadwal_harian_id"
+                                    form="step1-form"
+                                    id="slot{{ $item['tanggal'] }}{{ $sesi['id_sesi'] }}"
+                                    value="{{ $sesi['jadwal_harian_id'] ?? $sesi['id_sesi'] }}"
+                                    autocomplete="off"
+                                    {{ $sesi['slot_tersisa'] <= 0 ? 'disabled' : '' }}>
+
+                                <label
+                                    class="btn btn-outline-secondary rounded-pill"
+                                    for="slot{{ $item['tanggal'] }}{{ $sesi['id_sesi'] }}">
+
+                                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $sesi['jam_buka'])->format('H:i') }}
+                                    -
+                                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $sesi['jam_tutup'])->format('H:i') }}
+
+                                    <span class="ms-1">
+                                        • {{ $sesi['slot_tersisa'] }} slot
+                                    </span>
+
+                                </label>
+
+                                @endforeach
+
+                            </div>
+
+                            @else
+
+                            <div class="small text-muted">
+                                Tidak ada jadwal tersedia pada hari ini
+                            </div>
+
+                            @endif
+
+                        </div>
+
+                        @endforeach
+
+                    </div>
+
+                </div>
+
+                {{-- FOOTER --}}
+                <div class="card-footer bg-white border-top py-3">
+
                     <div class="d-flex justify-content-between">
-                        <a href="{{ url()->previous() }}" class="btn btn-secondary">Kembali</a>
-                        <button type="submit" form="step1-form" class="btn btn-primary">Selanjutnya <i class="fas fa-arrow-right"></i></button>
+
+                        <a href="{{ route('dashboard') }}"
+                            class="btn btn-light border">
+
+                            Kembali
+
+                        </a>
+
+                        <button
+                            type="submit"
+                            form="step1-form"
+                            class="btn btn-primary px-4">
+
+                            Selanjutnya
+
+                        </button>
+
                     </div>
+
                 </div>
+
             </div>
+
         </div>
+
     </div>
+
 </div>
 
-<form id="step1-form" method="POST" action="{{ route('penjemputan.store.step1') }}">
+<form
+    id="step1-form"
+    method="POST"
+    action="{{ route('penjemputan.store.step1') }}">
+
     @csrf
+
 </form>
 
-<script>
-    document.querySelectorAll('input[name="id_alamat"], input[name="id_slot"]').forEach(radio => {
-        radio.addEventListener('change', function() {
-            document.querySelectorAll('.alamat-card, .tanggal-card').forEach(card => {
-                card.classList.remove('border-primary', 'shadow-sm');
-            });
-            this.closest('.card').classList.add('border-primary', 'shadow-sm');
-        });
-    });
-</script>
+<style>
+    .btn-check:checked+.alamat-option {
+        border-color: #0d6efd !important;
+        box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, .15);
+    }
+
+    .btn-check:checked+.btn-outline-secondary {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+        color: white;
+    }
+</style>
 @endsection

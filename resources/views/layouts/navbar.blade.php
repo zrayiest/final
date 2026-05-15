@@ -1,72 +1,127 @@
 {{-- resources/views/components/navbar.blade.php --}}
-<nav class="navbar navbar-expand-lg fixed-top bg-white shadow-sm">
+
+<nav class="navbar navbar-expand-lg fixed-top bg-white shadow-sm border-bottom">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="/">
-            <i class="bi bi-building text-primary"></i>
-            Bank Digital
+
+        {{-- BRAND --}}
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/">
+            <span>Bank Keliling BSIS</span>
         </a>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        {{-- TOGGLER --}}
+        <button class="navbar-toggler border-0 shadow-none"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarNav">
+
             <span class="navbar-toggler-icon"></span>
         </button>
 
+        {{-- MENU --}}
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
 
-                {{-- GUEST (Belum Login) --}}
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+
+                {{-- ========================= --}}
+                {{-- BELUM LOGIN --}}
+                {{-- ========================= --}}
                 @guest
+
                 <li class="nav-item">
-                    <a class="nav-link btn btn-outline-primary ms-2" href="/login">
-                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    <a class="btn btn-primary px-3 mt-2 {{ request()->is('login') ? 'active fw-semibold text-primary' : '' }}"
+                        href="{{ url('/login') }}">
+
+                        Login
                     </a>
                 </li>
+
                 <li class="nav-item">
-                    <a class="nav-link btn btn-outline-primary ms-2" href="/register">
-                        <i class="bi bi-person-plus"></i> Daftar
+                    <a class="btn btn-outline-primary px-3 mt-2"
+                        href="{{ url('/register') }}">
+
+                        Daftar
                     </a>
                 </li>
+
                 @endguest
 
-                {{-- NASABAH (Sudah Login) --}}
+                {{-- ========================= --}}
+                {{-- SUDAH LOGIN --}}
+                {{-- ========================= --}}
                 @auth
-                @php $user = auth()->user(); @endphp
 
-                {{-- HANYA UNTUK NASABAH --}}
-                @if($user->role == \App\Models\User::ROLE_NASABAH)
+                @php
+                $user = auth()->user();
+                @endphp
+
+                {{-- DASHBOARD --}}
                 <li class="nav-item">
-                    <a class="nav-link" href="/dashboard">
-                        <i class="bi bi-house"></i> Dashboard
+                    <a class="nav-link {{ request()->is('dashboard') ? 'active fw-semibold text-primary' : '' }}"
+                        href="{{ url('/dashboard') }}">
+
+                        Dashboard
                     </a>
                 </li>
+
+                {{-- PESANAN --}}
                 <li class="nav-item">
-                    <a class="nav-link" href="/profil">
-                        <i class="bi bi-person"></i> Profil
+                    <a class="nav-link {{ request()->is('pesanan*') ? 'active fw-semibold text-primary' : '' }}"
+                        href="{{ url('/pesanan') }}">
+
+                        Pesanan Saya
                     </a>
                 </li>
 
-                {{-- Profile Dropdown --}}
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                        <i class="bi bi-person-circle"></i> {{ $user->name }}
+                {{-- PROFIL --}}
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->is('profil') ? 'active fw-semibold text-primary' : '' }}"
+                        href="{{ url('/profil') }}">
+
+                        Profil
                     </a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="/profil">Profil</a></li>
+                </li>
+
+                {{-- DROPDOWN USER --}}
+                <li class="nav-item dropdown ms-lg-2">
+
+                    <a class="nav-link dropdown-toggle d-flex align-items-center gap-2"
+                        href="#"
+                        role="button"
+                        data-bs-toggle="dropdown">
+
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                            style="width:32px;height:32px;font-size:14px;">
+
+                            {{ strtoupper(substr($user->name, 0, 1)) }}
+
+                        </div>
+
+                        <span>{{ $user->name }}</span>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+
                         <li>
-                            <hr class="dropdown-divider">
-                        </li>
-                        <li>
-                            <form method="POST" action="/logout" class="d-inline">
+                            <form method="POST"
+                                action="{{ url('/logout') }}">
                                 @csrf
-                                <button type="submit" class="dropdown-item text-danger">
-                                    <i class="bi bi-box-arrow-right"></i> Logout
+
+                                <button type="submit"
+                                    class="dropdown-item text-danger">
+
+                                    Logout
                                 </button>
                             </form>
                         </li>
+
                     </ul>
+
                 </li>
-                @endif
+
                 @endauth
+
             </ul>
+
         </div>
     </div>
 </nav>

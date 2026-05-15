@@ -11,6 +11,9 @@ use App\Models\Profil;
 use App\Models\PesananSampah;
 use App\Models\PesananItem;
 use App\Models\Extra;
+use App\Models\Jadwal;
+use App\Models\JadwalHarian;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -19,6 +22,69 @@ use Illuminate\Support\Str;
 
 class PenjemputanController extends Controller
 {
+    public function kalender()
+    {
+        Carbon::setLocale('id');
+
+        $kalender = collect();
+
+        for ($i = 0; $i < 7; $i++) {
+
+            $tanggal = now()->addDays($i);
+
+            $hari = $tanggal->translatedFormat('l');
+
+            $jadwal = Jadwal::with('sesis')
+                ->where('hari', $hari)
+                ->first();
+
+            $disabled = false;
+
+            $dataSesi = collect();
+
+            // kalau hari libur
+            if (!$jadwal || $jadwal->status_libur) {
+
+                $disabled = true;
+            } else {
+
+                foreach ($jadwal->sesis as $sesi) {
+
+                    // ambil jadwal harian
+                    $jadwalHarian = JadwalHarian::whereDate('tanggal', $tanggal)
+                        ->where('sesi_id', $sesi->id)
+                        ->first();
+
+                    // kalau belum ada booking
+                    $slotTerisi = $jadwalHarian
+                        ? $jadwalHarian->slot_terisi
+                        : 0;
+
+                    // hitung sisa slot
+                    $slotTersisa =
+                        $sesi->kouta_slot - $slotTerisi;
+
+                    $dataSesi->push([
+                        'jadwal_harian_id' => $jadwalHarian?->id,
+                        'id_sesi' => $sesi->id,
+                        'jam_buka' => $sesi->jam_buka,
+                        'jam_tutup' => $sesi->jam_tutup,
+                        'slot_tersisa' => $slotTersisa
+                    ]);
+                }
+            }
+
+            $kalender->push([
+                'tanggal' => $tanggal->format('Y-m-d'),
+                'hari' => $hari,
+                'disabled' => $disabled,
+                'sesis' => $dataSesi
+            ]);
+        }
+
+        return $kalender;
+    }
+
     public function step1(Request $request)
     {
         $session = $request->session()->all();
@@ -27,12 +93,7 @@ class PenjemputanController extends Controller
         $alamats = Alamat::where('id_user', $userId)->get();
         $profil = Profil::first();
 
-        $jadwals = Sesi::with('jadwal')
-            ->whereHas('jadwal', function ($q) {
-                $q->where('tanggal', '>=', now()->format('Y-m-d'));
-            })
-            ->get()
-            ->groupBy('id_jadwal');
+        $jadwals = $this->kalender();
 
         return view('penjemputan.step1', compact('alamats', 'profil', 'jadwals', 'session'));
     }
