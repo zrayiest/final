@@ -51,7 +51,6 @@
                         <div class="mb-5">
                             <h5 class="mb-3">
                                 <i class="fas fa-truck text-primary me-2"></i>Pilih Armada
-                                <span class="badge bg-secondary ms-2">(Opsional)</span>
                             </h5>
 
                             @if($armadas->count() > 0)
@@ -62,8 +61,9 @@
                                         data-id="{{ $armada->id }}"
                                         data-tarif="{{ $armada->tarif_per_km }}">
                                         @if($armada->foto_armada)
-                                        <img src="{{ asset('storage/' . $armada->foto_armada) }}"
-                                            class="card-img-top" alt="{{ $armada->jenis_armada }}"
+                                        <img src="{{ $armada->url_foto }}"
+                                            class="card-img-top"
+                                            alt="{{ $armada->jenis_armada }}"
                                             style="height: 180px; object-fit: cover;">
                                         @endif
                                         <div class="card-body">

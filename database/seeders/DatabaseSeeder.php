@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             ProfilSeeder::class,
             AlamatSeeder::class,
             DaftarSampahSeeder::class,
+            DaftarArmadaSeeder::class,
         ]);
     }
 }
