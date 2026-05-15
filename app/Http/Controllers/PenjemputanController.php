@@ -162,33 +162,35 @@ class PenjemputanController extends Controller
             'extras' => Extra::all(),
         ]);
     }
-    // views blade diperbaiki dulu, baru lanjut ke storeStep3.
-    // sampai sini
+
     public function storeStep3(Request $request)
     {
         $request->validate([
-            'id_armada' => 'nullable|exists:armadas,id',
-            'pesanan_items' => 'array',
-            'pesanan_items.*.id_extra' => 'exists:extras,id',
-            'pesanan_items.*.kuantitas' => 'integer|min:1'
+            'id_armada' => 'required|exists:armadas,id',
+            'pesanan_items' => 'nullable|array',
         ]);
 
-        $sessionData = $request->session()->all();
-        $armada = $request->filled('id_armada') ? Armada::find($request->id_armada) : null;
+        $items = collect($request->pesanan_items ?? [])
+            ->filter(fn($item) => ($item['kuantitas'] ?? 0) > 0)
+            ->values()
+            ->toArray();
 
-        $ongkos = 0;
-        if ($armada && isset($sessionData['jarak'])) {
-            $ongkos = $sessionData['jarak'] * $armada->tarif_per_km;
-        }
+        $armada = Armada::findOrFail($request->id_armada);
 
-        $request->session()->put([
+        $jarak = session('jarak', 0);
+
+        // 🔥 HITUNG ULANG DI BACKEND (WAJIB)
+        $ongkos = ceil(($armada->tarif_per_km * $jarak) / 100) * 100;
+
+        session([
             'step3' => [
                 'id_armada' => $request->id_armada,
-                'pesanan_items' => $request->pesanan_items ?? []
+                'pesanan_items' => $items
             ],
             'ongkos_jemput' => $ongkos
         ]);
-
+        // dd(session('step3'));
+        // dd(session()->all());
         return redirect()->route('penjemputan.step4');
     }
 
