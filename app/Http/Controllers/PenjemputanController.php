@@ -162,7 +162,8 @@ class PenjemputanController extends Controller
             'extras' => Extra::all(),
         ]);
     }
-
+    // views blade diperbaiki dulu, baru lanjut ke storeStep3.
+    // sampai sini
     public function storeStep3(Request $request)
     {
         $request->validate([
