@@ -5,15 +5,16 @@
     <div class="row justify-content-center">
         <div class="col-lg-10">
             <div class="card shadow">
-                <div class="card-header bg-primary text-white">
+                <div class="card-header bg-primary text-white py-3">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h4 class="mb-0">Pilih Armada & Perlengkapan</h4>
-                            <small>Tahap 3/5</small>
+                            <h5 class="mb-1">Penjemputan Sampah</h5>
+                            <small>Tahap 3 dari 5 • Pilih Armada & Perlengkapan</small>
                         </div>
-                        <a href="{{ route('penjemputan.step2') }}" class="btn btn-light btn-sm">
-                            <i class="fas fa-arrow-left"></i> Sebelumnya
-                        </a>
+
+                        <span class="badge bg-light text-primary">
+                            Step 3
+                        </span>
                     </div>
                 </div>
 

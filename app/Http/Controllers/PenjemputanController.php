@@ -145,10 +145,19 @@ class PenjemputanController extends Controller
 
     public function step3(Request $request)
     {
-        $session = $request->session()->all();
-        $armadas = Armada::all();
-        $extras = Extra::all();
-        return view('penjemputan.step3', compact('armadas', 'extras', 'session'));
+        if (!session()->has('step1') || !session()->has('step2')) {
+            return redirect()->route('penjemputan.step1');
+        }
+
+        $data = [
+            'step1' => session('step1'),
+            'step2' => session('step2'),
+            'jarak' => session('jarak'),
+            'armadas' => Armada::all(),
+            'extras' => Extra::all(),
+        ];
+
+        return view('penjemputan.step3', $data);
     }
 
     public function storeStep3(Request $request)
