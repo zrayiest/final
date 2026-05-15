@@ -140,26 +140,27 @@ class PenjemputanController extends Controller
         ]);
 
         $request->session()->put(['step2' => $request->sampahs]);
+
         return redirect()->route('penjemputan.step3');
     }
 
     public function step3(Request $request)
     {
-        if (!session()->has('step1') || !session()->has('step2')) {
+        $step1 = session('step1');
+        $step2 = session('step2');
+        $jarak = session('jarak');
+
+        if (!$step1 || !$step2) {
             return redirect()->route('penjemputan.step1');
         }
 
-        $data = [
-            'step1' => session('step1'),
-            'step2' => session('step2'),
-            'jarak' => session('jarak'),
-            'armadas' => Armada::latest()
-                ->paginate(6)
-                ->withQueryString(),
+        return view('penjemputan.step3', [
+            'step1' => $step1,
+            'step2' => $step2,
+            'jarak' => $jarak,
+            'armadas' => Armada::latest()->paginate(6)->withQueryString(),
             'extras' => Extra::all(),
-        ];
-
-        return view('penjemputan.step3', $data);
+        ]);
     }
 
     public function storeStep3(Request $request)
