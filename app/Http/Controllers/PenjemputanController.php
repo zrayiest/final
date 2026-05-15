@@ -88,9 +88,10 @@ class PenjemputanController extends Controller
     public function step1(Request $request)
     {
         $session = $request->session()->all();
-        $userId = Auth::id();
 
-        $alamats = Alamat::where('id_user', $userId)->get();
+        $alamats = Alamat::where('id_user', Auth::id())
+            ->latest()
+            ->get();
         $profil = Profil::first();
 
         $jadwals = $this->kalender();
@@ -109,7 +110,7 @@ class PenjemputanController extends Controller
         ]);
 
         $alamat = Alamat::where('id', $request->id_alamat)
-            ->where('id_user', $userId)
+            ->where('id_user', Auth::id())
             ->firstOrFail();
 
         $profil = Profil::first();

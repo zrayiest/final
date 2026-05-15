@@ -42,9 +42,9 @@
 
                         <div class="row g-3">
 
-                            @foreach($alamats as $alamat)
+                            @foreach($alamats as $index => $alamat)
 
-                            <div class="col-md-6">
+                            <div class="col-md-6 alamat-item {{ $index >= 4 ? 'd-none extra-alamat' : '' }}">
 
                                 <input
                                     type="radio"
@@ -95,9 +95,18 @@
 
                             </div>
 
+
+
                             @endforeach
 
                         </div>
+                        @if(count($alamats) > 4)
+                        <div class="text-center mt-3">
+                            <button type="button" id="toggleAlamat" class="btn btn-outline-primary btn-sm">
+                                Lihat Semua
+                            </button>
+                        </div>
+                        @endif
 
                     </div>
 
@@ -139,24 +148,26 @@
 
                         <div class="mb-3">
 
-                            <div class="btn-group" role="group" aria-label="Posisi Sampah">
+                            <div class="d-flex justify-content-center">
+                                <div class="btn-group" role="group" aria-label="Posisi Sampah">
 
-                                <input type="radio" class="btn-check" name="posisi_sampah" id="open"
-                                    value="open" form="step1-form"
-                                    {{ old('posisi_sampah') == 'open' ? 'checked' : '' }}>
+                                    <input type="radio" class="btn-check" name="posisi_sampah" id="open"
+                                        value="open" form="step1-form"
+                                        {{ old('posisi_sampah') == 'open' ? 'checked' : '' }}>
 
-                                <label class="btn btn-outline-primary" for="open">
-                                    Di Luar Rumah Sampah / Tempat Sampah
-                                </label>
+                                    <label class="btn btn-outline-primary" for="open">
+                                        Di Luar Rumah Sampah / Tempat Sampah
+                                    </label>
 
-                                <input type="radio" class="btn-check" name="posisi_sampah" id="bin"
-                                    value="bin" form="step1-form"
-                                    {{ old('posisi_sampah') == 'bin' ? 'checked' : '' }}>
+                                    <input type="radio" class="btn-check" name="posisi_sampah" id="bin"
+                                        value="bin" form="step1-form"
+                                        {{ old('posisi_sampah') == 'bin' ? 'checked' : '' }}>
 
-                                <label class="btn btn-outline-primary" for="bin">
-                                    Dalam Rumah Sampah / Tempat Sampah
-                                </label>
+                                    <label class="btn btn-outline-primary" for="bin">
+                                        Dalam Rumah Sampah / Tempat Sampah
+                                    </label>
 
+                                </div>
                             </div>
                         </div>
 
@@ -224,16 +235,16 @@
                                 <input
                                     type="radio"
                                     class="btn-check"
-                                    name="jadwal_harian_id"
+                                    name="id_slot"
                                     form="step1-form"
-                                    id="slot{{ $item['tanggal'] }}{{ $sesi['id_sesi'] }}"
+                                    id="id_slot{{ $item['tanggal'] }}{{ $sesi['id_sesi'] }}"
                                     value="{{ $sesi['jadwal_harian_id'] ?? $sesi['id_sesi'] }}"
                                     autocomplete="off"
                                     {{ $sesi['slot_tersisa'] <= 0 ? 'disabled' : '' }}>
 
                                 <label
                                     class="btn btn-outline-secondary rounded-pill"
-                                    for="slot{{ $item['tanggal'] }}{{ $sesi['id_sesi'] }}">
+                                    for="id_slot{{ $item['tanggal'] }}{{ $sesi['id_sesi'] }}">
 
                                     {{ \Carbon\Carbon::createFromFormat('H:i:s', $sesi['jam_buka'])->format('H:i') }}
                                     -
@@ -320,3 +331,29 @@
     }
 </style>
 @endsection
+
+@push('script')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const btn = document.getElementById('toggleAlamat');
+        if (!btn) return;
+
+        let expanded = false;
+
+        btn.addEventListener('click', function() {
+
+            const items = document.querySelectorAll('.extra-alamat');
+
+            expanded = !expanded;
+
+            items.forEach(el => {
+                el.classList.toggle('d-none', !expanded);
+            });
+
+            btn.innerText = expanded ? 'Sembunyikan' : 'Lihat Semua';
+        });
+
+    });
+</script>
+@endpush
