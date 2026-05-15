@@ -158,7 +158,7 @@ class PenjemputanController extends Controller
             'step1' => $step1,
             'step2' => $step2,
             'jarak' => $jarak,
-            'armadas' => Armada::latest()->paginate(6)->withQueryString(),
+            'armadas' => Armada::all(),
             'extras' => Extra::all(),
         ]);
     }

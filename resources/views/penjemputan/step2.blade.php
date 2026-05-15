@@ -65,7 +65,7 @@
 
                 {{-- FOOTER --}}
                 <div class="card-footer bg-light">
-                    <div class="d-flex justify-content-between">
+                    <div class="card-footer d-flex gap-3 justify-content-center">
                         <a href="{{ route('penjemputan.step1') }}" class="btn btn-secondary">
                             Sebelumnya
                         </a>

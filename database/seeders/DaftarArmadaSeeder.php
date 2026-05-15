@@ -15,7 +15,7 @@ class DaftarArmadaSeeder extends Seeder
     {
         $kendaraan = ['Motor', 'Roda Tiga', 'Pick Up'];
 
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 3; $i++) {
             foreach ($kendaraan as $jenis) {
 
                 $plat_nomor = 'L ' . rand(1000, 9999) . ' ' .
