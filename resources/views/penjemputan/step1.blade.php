@@ -179,98 +179,121 @@
                     <div>
 
                         <div class="mb-3">
-
-                            <h6 class="fw-bold mb-1">
-                                Jadwal Penjemputan
-                            </h6>
-
-                            <small class="text-muted">
-                                Pilih tanggal dan jam yang tersedia
-                            </small>
-
+                            <h6 class="fw-bold mb-1">Jadwal Penjemputan</h6>
+                            <small class="text-muted">Pilih tanggal dan jam yang tersedia</small>
                         </div>
 
-                        @foreach($jadwals as $item)
+                        <div class="accordion" id="accordionJadwal">
 
-                        <div class="border rounded-3 p-3 mb-3">
+                            @foreach($jadwals as $index => $item)
 
-                            {{-- TANGGAL --}}
-                            <div class="d-flex justify-content-between align-items-center mb-3">
+                            @php
+                            $collapseId = "collapseJadwal".$index;
+                            $headingId = "headingJadwal".$index;
+                            @endphp
 
-                                <div>
+                            <div class="accordion-item mb-2 border rounded-3">
 
-                                    <div class="fw-semibold">
-                                        {{ \Carbon\Carbon::parse($item['tanggal'])->translatedFormat('l') }}
+                                {{-- HEADER --}}
+                                <h2 class="accordion-header" id="{{ $headingId }}">
+
+                                    <button class="accordion-button collapsed" type="button"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#{{ $collapseId }}"
+                                        aria-expanded="false"
+                                        aria-controls="{{ $collapseId }}">
+
+                                        <div class="d-flex justify-content-between w-100 align-items-center me-2">
+
+                                            <div>
+                                                <div class="fw-semibold">
+                                                    {{ \Carbon\Carbon::parse($item['tanggal'])->translatedFormat('l') }}
+                                                </div>
+
+                                                <small class="text-muted">
+                                                    {{ \Carbon\Carbon::parse($item['tanggal'])->format('d M Y') }}
+                                                </small>
+                                            </div>
+
+                                            @if($item['disabled'])
+
+                                            <span class="badge bg-danger-subtle text-danger border ms-3">
+                                                Tutup
+                                            </span>
+
+                                            @else
+
+                                            <span class="badge bg-success-subtle text-success border ms-3">
+                                                Buka
+                                            </span>
+
+                                            @endif
+
+                                        </div>
+
+                                    </button>
+
+                                </h2>
+
+                                {{-- BODY --}}
+                                <div id="{{ $collapseId }}"
+                                    class="accordion-collapse collapse"
+                                    aria-labelledby="{{ $headingId }}"
+                                    data-bs-parent="#accordionJadwal">
+
+                                    <div class="accordion-body">
+
+                                        @if(!$item['disabled'])
+
+                                        <div class="d-flex flex-wrap gap-2">
+
+                                            @foreach($item['sesis'] as $sesi)
+
+                                            <input
+                                                type="radio"
+                                                class="btn-check"
+                                                name="id_slot"
+                                                form="step1-form"
+                                                id="id_slot{{ $item['tanggal'] }}{{ $sesi['id_sesi'] }}"
+                                                value="{{ $sesi['jadwal_harian_id'] ?? $sesi['id_sesi'] }}"
+                                                autocomplete="off"
+                                                {{ $sesi['slot_tersisa'] <= 0 ? 'disabled' : '' }}>
+
+                                            <label
+                                                class="btn btn-outline-secondary rounded-pill"
+                                                for="id_slot{{ $item['tanggal'] }}{{ $sesi['id_sesi'] }}">
+
+                                                {{ \Carbon\Carbon::createFromFormat('H:i:s', $sesi['jam_buka'])->format('H:i') }}
+                                                -
+                                                {{ \Carbon\Carbon::createFromFormat('H:i:s', $sesi['jam_tutup'])->format('H:i') }}
+
+                                                <span class="ms-1">
+                                                    • {{ $sesi['slot_tersisa'] }} slot
+                                                </span>
+
+                                            </label>
+
+                                            @endforeach
+
+                                        </div>
+
+                                        @else
+
+                                        <div class="small text-muted">
+                                            Tidak ada jadwal tersedia pada hari ini
+                                        </div>
+
+                                        @endif
+
                                     </div>
-
-                                    <small class="text-muted">
-                                        {{ \Carbon\Carbon::parse($item['tanggal'])->format('d M Y') }}
-                                    </small>
 
                                 </div>
 
-                                @if($item['disabled'])
-
-                                <span class="badge bg-danger-subtle text-danger border">
-                                    Tutup
-                                </span>
-
-                                @else
-
-                                <span class="badge bg-success-subtle text-success border">
-                                    Buka
-                                </span>
-
-                                @endif
-
                             </div>
 
-                            {{-- SLOT --}}
-                            @if(!$item['disabled'])
-
-                            <div class="d-flex flex-wrap gap-2">
-
-                                @foreach($item['sesis'] as $sesi)
-
-                                <input
-                                    type="radio"
-                                    class="btn-check"
-                                    name="id_slot"
-                                    form="step1-form"
-                                    id="id_slot{{ $item['tanggal'] }}{{ $sesi['id_sesi'] }}"
-                                    value="{{ $sesi['jadwal_harian_id'] ?? $sesi['id_sesi'] }}"
-                                    autocomplete="off"
-                                    {{ $sesi['slot_tersisa'] <= 0 ? 'disabled' : '' }}>
-
-                                <label
-                                    class="btn btn-outline-secondary rounded-pill"
-                                    for="id_slot{{ $item['tanggal'] }}{{ $sesi['id_sesi'] }}">
-
-                                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $sesi['jam_buka'])->format('H:i') }}
-                                    -
-                                    {{ \Carbon\Carbon::createFromFormat('H:i:s', $sesi['jam_tutup'])->format('H:i') }}
-
-                                    <span class="ms-1">
-                                        • {{ $sesi['slot_tersisa'] }} slot
-                                    </span>
-
-                                </label>
-
-                                @endforeach
-
-                            </div>
-
-                            @else
-
-                            <div class="small text-muted">
-                                Tidak ada jadwal tersedia pada hari ini
-                            </div>
-
-                            @endif
+                            @endforeach
 
                         </div>
-
-                        @endforeach
 
                     </div>
 
