@@ -10,6 +10,7 @@ use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\NasabahController;
 use App\Http\Controllers\PetugasController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\ProfilNasabahController;
 use App\Http\Controllers\SesiController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
@@ -85,9 +86,7 @@ Route::middleware(['auth'])->group(function () {
             return view('nasabah.dashboard');
         })->name('nasabah.dashboard');
 
-        Route::get('/profil', function () {
-            return view('nasabah.profil');
-        })->name('profil');
+        Route::resource('akun', ProfilNasabahController::class); // CRUD Profil Nasabah
 
         // Multi-step Penjemputan
         Route::get('/penjemputan', [PenjemputanController::class, 'step1'])->name('penjemputan.step1');

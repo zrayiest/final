@@ -74,8 +74,8 @@
 
                 {{-- PROFIL --}}
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->is('profil') ? 'active fw-semibold text-primary' : '' }}"
-                        href="{{ url('/profil') }}">
+                    <a class="nav-link {{ request()->is('akun*') ? 'active fw-semibold text-primary' : '' }}"
+                        href="{{ route('akun.index') }}">
 
                         Profil
                     </a>
