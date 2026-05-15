@@ -5,75 +5,113 @@
     <div class="row justify-content-center">
         <div class="col-lg-10">
             <div class="card shadow">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">Pilih Jenis Sampah</h4>
-                    <small>Tahap 2/5</small>
-                </div>
-                <div class="card-body">
-                    <form id="step2-form" method="POST">
-                        @csrf
-                        @method('POST')
 
-                        {{-- DATA ATTRIBUTE UNTUK JAVASCRIPT --}}
+                {{-- HEADER --}}
+                <div class="card-header bg-primary text-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1">Penjemputan Sampah</h5>
+                            <small>Tahap 2 dari 5 • Pilih Kategori Sampah</small>
+                        </div>
+                        <span class="badge bg-light text-primary">Step 2</span>
+                    </div>
+                </div>
+
+                {{-- BODY --}}
+                <div class="card-body">
+
+                    <form id="step2-form" method="POST" action="{{ route('penjemputan.store.step2') }}">
+                        @csrf
+
+                        {{-- DATA APP --}}
                         <div id="app-data"
-                            data-selected-sampahs="{{ json_encode(old('sampahs', [])) }}"
-                            data-route="{{ route('penjemputan.store.step2') }}"
-                            style="display: none;"></div>
+                            data-selected-sampahs='@json(old("sampahs", []))'
+                            style="display:none;">
+                        </div>
 
                         <div class="row">
                             @foreach($sampahs as $sampah)
-                            <div class="col-md-3 col-sm-6 mb-3">
+                            <div class="col-6 col-sm-6 col-md-3 mb-3">
                                 <div class="card sampah-card h-100 {{ in_array($sampah->id, old('sampahs', [])) ? 'border-success bg-light' : '' }}"
                                     data-id="{{ $sampah->id }}">
-                                    @if($sampah->foto_sampah)
-                                    <img src="{{ asset('storage/' . $sampah->foto_sampah) }}" class="card-img-top" style="height: 150px; object-fit: cover;">
-                                    @endif
+
+                                    <img src="{{ $sampah->url_foto }}"
+                                        class="card-img-top"
+                                        style="height: 150px; object-fit: cover;">
+
                                     <div class="card-body d-flex flex-column">
                                         <h6 class="card-title">{{ $sampah->nama_sampah }}</h6>
+
                                         <div class="mt-auto">
-                                            <span class="badge bg-success">Rp {{ number_format($sampah->harga, 0, ',', '.') }}/kg</span>
+                                            <span class="badge bg-success">
+                                                Rp {{ number_format($sampah->harga, 0, ',', '.') }}/kg
+                                            </span>
                                         </div>
                                     </div>
+
                                 </div>
                             </div>
                             @endforeach
                         </div>
 
                         {{ $sampahs->links() }}
+
+                        <div id="selected-count" class="mt-2 small text-muted">
+                            Belum ada sampah dipilih
+                        </div>
+
                     </form>
                 </div>
+
+                {{-- FOOTER --}}
                 <div class="card-footer bg-light">
                     <div class="d-flex justify-content-between">
-                        <a href="{{ route('penjemputan.step1') }}" class="btn btn-secondary">Sebelumnya</a>
+                        <a href="{{ route('penjemputan.step1') }}" class="btn btn-secondary">
+                            Sebelumnya
+                        </a>
+
                         <button type="button" onclick="submitStep2()" class="btn btn-primary" id="nextBtn" disabled>
                             Selanjutnya <i class="fas fa-arrow-right"></i>
                         </button>
                     </div>
-                    <div id="selected-count" class="mt-2 small text-muted">Belum ada sampah dipilih</div>
                 </div>
+
             </div>
         </div>
     </div>
 </div>
 
+{{-- STYLE --}}
+<style>
+    @media (max-width: 576px) {
+        .sampah-card img {
+            height: 110px !important;
+        }
+
+        .card-title {
+            font-size: 13px;
+        }
+    }
+</style>
+
+{{-- SCRIPT --}}
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // AMBIL DATA DARI HTML ATTRIBUTE (100% SAFE)
+
         const appData = document.getElementById('app-data');
         let selectedSampahs = JSON.parse(appData.dataset.selectedSampahs || '[]');
 
-        // EVENT LISTENER UNTUK KARTU SAMPah
+        // klik card
         document.querySelectorAll('.sampah-card').forEach(card => {
             card.addEventListener('click', function() {
-                const id = parseInt(this.dataset.id);
+
+                const id = parseInt(this.dataset.id, 10);
                 const index = selectedSampahs.indexOf(id);
 
                 if (index > -1) {
-                    // HAPUS dari selection
                     selectedSampahs.splice(index, 1);
                     this.classList.remove('border-success', 'bg-light');
                 } else {
-                    // TAMBAH ke selection
                     selectedSampahs.push(id);
                     this.classList.add('border-success', 'bg-light');
                 }
@@ -100,23 +138,23 @@
         window.submitStep2 = function() {
             const form = document.getElementById('step2-form');
 
-            // HAPUS input lama jika ada
-            const oldInput = form.querySelector('input[name="sampahs"]');
-            if (oldInput) oldInput.remove();
+            // hapus input lama
+            form.querySelectorAll('input[name="sampahs[]"]').forEach(el => el.remove());
 
-            // BUAT input hidden baru
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'sampahs';
-            input.value = JSON.stringify(selectedSampahs);
-            form.appendChild(input);
+            // bikin input array Laravel
+            selectedSampahs.forEach(id => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'sampahs[]';
+                input.value = id;
+                form.appendChild(input);
+            });
 
-            // SUBMIT FORM
             form.submit();
-        }
+        };
 
-        // INIT UI
         updateUI();
+
     });
 </script>
 @endsection

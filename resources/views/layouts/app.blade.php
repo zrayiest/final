@@ -27,10 +27,48 @@
             color: red;
             font-weight: bold;
         }
+
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            z-index: 99999;
+        }
+
+        .loading-box {
+            padding: 20px 25px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .loading-overlay {
+            opacity: 0;
+            transition: 0.2s ease;
+        }
+
+        .loading-overlay:not(.d-none) {
+            opacity: 1;
+        }
     </style>
 
     @stack('styles')
 </head>
+
+<div id="loadingOverlay" class="loading-overlay d-none">
+    <div class="loading-box text-center">
+        <div class="spinner-border text-primary mb-2" role="status"></div>
+        <div class="fw-semibold">Memproses...</div>
+        <small class="text-muted">Mohon tunggu sebentar</small>
+    </div>
+</div>
 
 <body>
 
@@ -82,14 +120,33 @@
 
 </body>
 
-</html>
-
 <script>
-    setTimeout(() => {
-        document.querySelectorAll('.alert').forEach(el => {
-            el.classList.remove('show');
-            el.classList.add('hide');
-            setTimeout(() => el.remove(), 300);
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const overlay = document.getElementById('loadingOverlay');
+
+        function showLoader() {
+            overlay.classList.remove('d-none');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideLoader() {
+            overlay.classList.add('d-none');
+            document.body.style.overflow = '';
+        }
+
+        // AUTO: semua form akan pakai loading
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', function() {
+                showLoader();
+            });
         });
-    }, 3000);
+
+        // expose manual trigger kalau perlu
+        window.showLoader = showLoader;
+        window.hideLoader = hideLoader;
+
+    });
 </script>
+
+</html>

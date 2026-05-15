@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             JadwalSesiSeeder::class,
             ProfilSeeder::class,
             AlamatSeeder::class,
+            DaftarSampahSeeder::class,
         ]);
     }
 }

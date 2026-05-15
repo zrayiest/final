@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
+
 class PenjemputanController extends Controller
 {
     public function kalender()
@@ -101,8 +102,6 @@ class PenjemputanController extends Controller
 
     public function storeStep1(Request $request)
     {
-        $userId = Auth::id();
-
         $request->validate([
             'id_alamat' => 'required|exists:alamats,id',
             'id_slot' => 'required|exists:sesis,id',
@@ -127,7 +126,9 @@ class PenjemputanController extends Controller
     public function step2(Request $request)
     {
         $session = $request->session()->all();
-        $sampahs = Sampah::paginate(8);
+        $sampahs = Sampah::latest()
+            ->paginate(8)
+            ->withQueryString();
         return view('penjemputan.step2', compact('sampahs', 'session'));
     }
 

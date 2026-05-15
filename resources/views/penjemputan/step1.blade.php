@@ -291,9 +291,14 @@
                         <button
                             type="submit"
                             form="step1-form"
+                            id="submitBtn"
                             class="btn btn-primary px-4">
 
-                            Selanjutnya
+                            <span id="btnText">Selanjutnya</span>
+
+                            <span id="btnLoading" class="d-none ms-2">
+                                <span class="spinner-border spinner-border-sm" role="status"></span>
+                            </span>
 
                         </button>
 
@@ -354,6 +359,25 @@
             btn.innerText = expanded ? 'Sembunyikan' : 'Lihat Semua';
         });
 
+        const form = document.getElementById('step1-form');
+        const btnS = document.getElementById('submitBtn');
+        const text = document.getElementById('btnText');
+        const loading = document.getElementById('btnLoading');
+
+        if (!form || !btnS) return;
+
+        form.addEventListener('submit', function() {
+
+            // disable button
+            btnS.disabled = true;
+
+            // ubah text
+            text.innerText = 'Memproses';
+
+            // tampilkan spinner
+            loading.classList.remove('d-none');
+
+        });
     });
 </script>
 @endpush
