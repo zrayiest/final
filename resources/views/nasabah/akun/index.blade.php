@@ -153,7 +153,7 @@
                             Ubah Profil
                         </a>
 
-                        <a href="#"
+                        <a href=" {{ route('alamat.index', Auth::id()) }} "
                             class="btn btn-outline-primary text-center py-3">
 
                             Alamat Penjemputan

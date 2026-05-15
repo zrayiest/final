@@ -66,4 +66,9 @@ class User extends Authenticatable
     {
         return $this->role === self::ROLE_NASABAH;
     }
+
+    public function alamats()
+    {
+        return $this->hasMany(Alamat::class, 'id_user');
+    }
 }

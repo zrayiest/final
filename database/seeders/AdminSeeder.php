@@ -30,6 +30,10 @@ class AdminSeeder extends Seeder
                 'name' => 'Nasabah',
                 'password' => Hash::make('nasabah123'),
                 'no_telp' => '08123456789',
+                'kategori_nasabah' => 1,
+                'nama_bank' => 'Bank BRI',
+                'no_rekening' => '1234567890',
+                'no_buku_tabungan' => 'BSIS-1234567890',
                 'role' => User::ROLE_NASABAH,
             ]
         );

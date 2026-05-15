@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AlamatController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\PenjemputanController;
@@ -87,6 +88,7 @@ Route::middleware(['auth'])->group(function () {
         })->name('nasabah.dashboard');
 
         Route::resource('akun', ProfilNasabahController::class); // CRUD Profil Nasabah
+        Route::resource('alamat', AlamatController::class); // CRUD Alamat Nasabah
 
         // Multi-step Penjemputan
         Route::get('/penjemputan', [PenjemputanController::class, 'step1'])->name('penjemputan.step1');

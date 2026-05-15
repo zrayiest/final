@@ -137,12 +137,28 @@
                             Keterangan Lokasi Sampah
                         </label>
 
-                        <textarea
-                            class="form-control"
-                            name="posisi_sampah"
-                            form="step1-form"
-                            rows="3"
-                            placeholder="Contoh: di teras rumah, dekat pagar, depan garasi...">{{ old('posisi_sampah') }}</textarea>
+                        <div class="mb-3">
+
+                            <div class="btn-group" role="group" aria-label="Posisi Sampah">
+
+                                <input type="radio" class="btn-check" name="posisi_sampah" id="open"
+                                    value="open" form="step1-form"
+                                    {{ old('posisi_sampah') == 'open' ? 'checked' : '' }}>
+
+                                <label class="btn btn-outline-primary" for="open">
+                                    Di Luar Rumah Sampah / Tempat Sampah
+                                </label>
+
+                                <input type="radio" class="btn-check" name="posisi_sampah" id="bin"
+                                    value="bin" form="step1-form"
+                                    {{ old('posisi_sampah') == 'bin' ? 'checked' : '' }}>
+
+                                <label class="btn btn-outline-primary" for="bin">
+                                    Dalam Rumah Sampah / Tempat Sampah
+                                </label>
+
+                            </div>
+                        </div>
 
                     </div>
 

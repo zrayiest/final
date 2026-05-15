@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Jadwal;
 use App\Models\User;
+use App\Models\Alamat;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -18,6 +19,7 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
             JadwalSesiSeeder::class,
             ProfilSeeder::class,
+            AlamatSeeder::class,
         ]);
     }
 }
