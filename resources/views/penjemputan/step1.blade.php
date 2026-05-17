@@ -256,6 +256,7 @@
                                                 form="step1-form"
                                                 id="id_slot{{ $item['tanggal'] }}{{ $sesi['id_sesi'] }}"
                                                 value="{{ $sesi['jadwal_harian_id'] ?? $sesi['id_sesi'] }}"
+                                                data-tanggal="{{ $item['tanggal'] }}"
                                                 autocomplete="off"
                                                 {{ $sesi['slot_tersisa'] <= 0 ? 'disabled' : '' }}>
 
@@ -341,6 +342,7 @@
     id="step1-form"
     method="POST"
     action="{{ route('penjemputan.store.step1') }}">
+    <input type="hidden" name="tanggal" id="tanggalDipilih">
 
     @csrf
 
@@ -363,6 +365,15 @@
 @push('script')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('input[name="id_slot"]').forEach(radio => {
+
+            radio.addEventListener('change', function() {
+
+                document.getElementById('tanggalDipilih').value =
+                    this.dataset.tanggal;
+            });
+
+        });
 
         const btn = document.getElementById('toggleAlamat');
         if (!btn) return;

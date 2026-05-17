@@ -5,11 +5,16 @@
     <div class="row justify-content-center">
         <div class="col-lg-10">
             <div class="card shadow">
-                <div class="card-header bg-success text-white text-center">
-                    <div class="mb-3">
-                        <i class="fas fa-clipboard-check fa-3x mb-3"></i>
-                        <h2 class="mb-0">Rangkuman Pesanan</h2>
-                        <small class="opacity-75">Tahap 4/5 - Review & Konfirmasi</small>
+                <div class="card-header bg-primary text-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1">Penjemputan Sampah</h5>
+                            <small>Tahap 4 dari 5 • Review & Konfirmasi</small>
+                        </div>
+
+                        <span class="badge bg-light text-primary">
+                            Step 4
+                        </span>
                     </div>
                 </div>
 

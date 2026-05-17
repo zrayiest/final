@@ -104,7 +104,8 @@ class PenjemputanController extends Controller
     {
         $request->validate([
             'id_alamat' => 'required|exists:alamats,id',
-            'id_slot' => 'required|exists:sesis,id',
+            'id_slot' => 'required',
+            'tanggal' => 'required|date',
             'posisi_sampah' => 'nullable|string|max:255'
         ]);
 
@@ -116,10 +117,15 @@ class PenjemputanController extends Controller
         $jarak = $this->hitungJarak($profil, $alamat);
 
         $request->session()->put([
-            'step1' => $request->only(['id_alamat', 'id_slot', 'posisi_sampah']),
+            'step1' => $request->only([
+                'id_alamat',
+                'id_slot',
+                'tanggal',
+                'posisi_sampah'
+            ]),
             'jarak' => $jarak
         ]);
-
+        dd(session('step1'));
         return redirect()->route('penjemputan.step2');
     }
 
@@ -194,6 +200,7 @@ class PenjemputanController extends Controller
         return redirect()->route('penjemputan.step4');
     }
 
+    // terakhir disini yoo
     public function step4(Request $request)
     {
         $session = $request->session()->all();
