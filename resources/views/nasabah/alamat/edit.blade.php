@@ -95,7 +95,7 @@
                         </div>
 
                         <!-- BUTTON -->
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex gap-3 justify-content-center pt-3">
                             <a href="{{ route('alamat.index') }}"
                                 class="btn btn-outline-secondary">
                                 Kembali

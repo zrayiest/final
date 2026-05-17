@@ -1,4 +1,3 @@
-{{-- resources/views/penjemputan/step5.blade.php --}}
 @extends('layouts.app')
 
 @section('content')

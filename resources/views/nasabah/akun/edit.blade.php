@@ -153,27 +153,18 @@
                             </div>
 
                         </div>
-
-                    </div>
-
-                    <div class="card-footer bg-white">
-
-                        <div class="d-flex justify-content-between">
-
+                        <div class="d-flex gap-3 justify-content-center pt-3">
                             <a href="{{ route('akun.index') }}"
                                 class="btn btn-secondary">
                                 Kembali
                             </a>
-
                             <button type="submit"
                                 class="btn btn-primary">
                                 Simpan Perubahan
                             </button>
-
                         </div>
 
                     </div>
-
                 </form>
 
             </div>
