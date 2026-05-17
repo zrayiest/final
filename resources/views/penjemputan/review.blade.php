@@ -18,173 +18,206 @@
                     </div>
                 </div>
 
-                <div class="card-body p-0">
+                {{-- ALAMAT & WAKTU --}}
+                <div class="p-4 border-bottom">
+                    <div class="row g-3">
 
+                        {{-- ALAMAT --}}
+                        <div class="col-md-6">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-3">Alamat Penjemputan</h6>
 
-                    {{-- ALAMAT & WAKTU --}}
-                    <div class="p-4 border-bottom">
-                        <h6 class="mb-3">
-                            <i class="fas fa-map-marker-alt text-primary me-2"></i>
-                            Alamat Penjemputan
-                        </h6>
-                        @if(isset($session['step1']))
+                                    <h5 class="mb-1">{{ $alamat->inisial ?? '-' }}</h5>
+                                    <p class="mb-2 text-muted small">{{ $alamat->detail_jalan }}</p>
+                                    <p class="mb-0 text-muted small">{{ $alamat->patokan }}</p>
 
-                        <div class="row">
-                            <div class="col-md-8">
-                                <div class="card border-0 bg-light">
-                                    <div class="card-body p-3">
-                                        <h6 class="mb-2">{{ $alamat->inisial ?? 'Alamat' }}</h6>
-                                        <p class="mb-2 small">{{ $alamat->detail_jalan }}</p>
-                                        <p class="mb-2 small text-muted">{{ $alamat->patokan }}</p>
-                                        <small class="text-success">
-                                            <i class="fas fa-ruler me-1"></i>
-                                            {{ $session['jarak'] ?? 0 }} km dari gudang
-                                        </small>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="card border-0 h-100 bg-light">
-                                    <div class="card-body p-3 text-center">
-                                        <h6 class="mb-2">
-                                            <i class="fas fa-calendar-day text-info me-1"></i>
-                                            {{ \Carbon\Carbon::parse($session['step1']['tanggal'])->format('d M Y') }}
-                                        </h6>
-                                        <div class="mb-2">
-                                            <span class="badge bg-primary">
-                                                {{ \Carbon\Carbon::parse($sesi->jam_buka)->format('H:i') }}
-                                                -
-                                                {{ \Carbon\Carbon::parse($sesi->jam_tutup)->format('H:i') }}
-                                            </span>
-                                        </div>
-                                        <small class="text-muted">
-                                            {{
-                                                match($session['step1']['posisi_sampah']) {
-                                                    'open' => 'Di Luar Rumah Sampah / Tempat Sampah',
-                                                    'bin' => 'Dalam Rumah Sampah / Tempat Sampah',
-                                                    default => 'Tidak ada keterangan'
-                                                }
-                                            }}
-                                        </small>
-                                    </div>
+                                    <hr>
+
+                                    <small class="text-success">
+                                        🚚 {{ $session['jarak'] ?? 0 }} km dari gudang
+                                    </small>
                                 </div>
                             </div>
                         </div>
-                        @endif
-                    </div>
 
-                    {{-- JENIS SAMPAH --}}
-                    <div class="p-4 border-bottom">
-                        <h6 class="mb-3">
-                            <i class="fas fa-trash-alt text-danger me-2"></i>
-                            Jenis Sampah ({{ count($session['step2'] ?? []) }} jenis)
-                        </h6>
-                        @if(isset($session['step2']))
-                        <div class="row g-2">
-                            @foreach($session['step2'] as $id_sampah)
-                            @php $sampah = \App\Models\Sampah::find($id_sampah) @endphp
-                            @if($sampah)
-                            <div class="col-md-6 col-lg-4 col-xl-3">
-                                <div class="card border-0 shadow-sm h-100">
-                                    @if($sampah->foto_sampah)
-                                    <img src="{{ asset('storage/' . $sampah->foto_sampah) }}"
-                                        class="card-img-top" style="height: 100px; object-fit: cover;">
-                                    @endif
-                                    <div class="card-body p-3">
-                                        <h6 class="card-title small mb-1">{{ $sampah->nama_sampah }}</h6>
-                                        <small class="text-success fw-bold">
-                                            Rp {{ number_format($sampah->harga, 0, ',', '.') }}/kg
-                                        </small>
-                                    </div>
+                        {{-- WAKTU --}}
+                        <div class="col-md-6">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body text-center">
+
+                                    <h6 class="text-muted mb-3">Jadwal Penjemputan</h6>
+
+                                    <h5 class="mb-2">
+                                        {{ \Carbon\Carbon::parse($session['step1']['tanggal'])->format('d M Y') }}
+                                    </h5>
+
+                                    <span class="badge bg-primary mb-3">
+                                        {{ \Carbon\Carbon::parse($sesi->jam_buka)->format('H:i') }}
+                                        - {{ \Carbon\Carbon::parse($sesi->jam_tutup)->format('H:i') }}
+                                    </span>
+
+                                    <p class="small text-muted mb-0">
+                                        {{
+                            match($session['step1']['posisi_sampah']) {
+                                'open' => 'Di luar rumah / tempat sampah terbuka',
+                                'bin' => 'Dalam rumah / tempat sampah tertutup',
+                                default => 'Tidak ada keterangan'
+                            }
+                        }}
+                                    </p>
+
                                 </div>
                             </div>
-                            @endif
-                            @endforeach
                         </div>
-                        @endif
-                    </div>
 
-                    {{-- ARMADE & EXTRA --}}
-                    <div class="p-4 border-bottom">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <h6 class="mb-3">
-                                    <i class="fas fa-truck text-warning me-2"></i>
-                                    Armada
-                                </h6>
-                                @if(isset($session['armada']['id_armada']))
-                                @php $armada = \App\Models\Armada::find($session['armada']['id_armada']) @endphp
-                                @if($armada)
-                                <div class="card border-0 bg-light">
-                                    <div class="card-body p-3">
-                                        <div class="d-flex align-items-center">
-                                            <div class="flex-shrink-0">
-                                                <i class="fas fa-truck fa-2x text-warning"></i>
-                                            </div>
-                                            <div class="flex-grow-1 ms-3">
-                                                <h6>{{ $armada->jenis_armada }}</h6>
-                                                <small class="text-muted">{{ $armada->plat_nomor }}</small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                @else
-                                <span class="badge bg-secondary">Tidak dipilih</span>
-                                @endif
-                                @else
-                                <span class="badge bg-secondary">Tidak dipilih</span>
-                                @endif
-                            </div>
-
-                            <div class="col-md-6">
-                                <h6 class="mb-3">
-                                    <i class="fas fa-tools text-info me-2"></i>
-                                    Extra Items
-                                </h6>
-                                @if(isset($session['armada']['pesanan_items']) && count($session['armada']['pesanan_items']) > 0)
-                                <div class="list-group list-group-sm">
-                                    @foreach($session['armada']['pesanan_items'] as $item)
-                                    @php $extra = \App\Models\Extra::find($item['id_extra']) @endphp
-                                    @if($extra)
-                                    <div class="list-group-item d-flex justify-content-between align-items-center px-3 py-2">
-                                        <small>{{ $extra->nama }}</small>
-                                        <span class="badge bg-info">{{ $item['kuantitas'] }} pcs</span>
-                                    </div>
-                                    @endif
-                                    @endforeach
-                                </div>
-                                @else
-                                <span class="badge bg-secondary">Tidak ada</span>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- TOTAL BIAYA --}}
-                    <div class="p-4">
-                        <div class="row align-items-center">
-                            <div class="col-md-8">
-                                <h5>Total Estimasi Ongkos</h5>
-                                <small class="text-muted">
-                                    {{ $session['ongkos_jemput'] ?? 0 > 0 ? 'Ongkos jemput' : 'Gratis penjemputan' }}
-                                </small>
-                            </div>
-                            <div class="col-md-4 text-md-end">
-                                <h2 class="text-success mb-0">
-                                    Rp {{ number_format($session['ongkos_jemput'] ?? 0, 0, ',', '.') }}
-                                </h2>
-                                <small class="text-success fw-bold">
-                                    {{ $session['ongkos_jemput'] ?? 0 > 0 ? 'Dapat berubah saat validasi' : 'Tidak ada biaya' }}
-                                </small>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
-                <div class="card-footer bg-light">
-                    <div class="card-footer d-flex gap-3 justify-content-center">
+                {{-- JENIS SAMPAH --}}
+                <div class="p-4 border-bottom">
+                    <h6 class="mb-3 text-muted">Jenis Sampah</h6>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach($session['step2'] as $id_sampah)
+                        @php $sampah = \App\Models\Sampah::find($id_sampah) @endphp
+
+                        @if($sampah)
+                        <span class="badge bg-light text-dark border px-3 py-2">
+                            {{ $sampah->nama_sampah }}
+                            <span class="text-success ms-1">
+                                Rp {{ number_format($sampah->harga) }}
+                            </span>
+                        </span>
+                        @endif
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- FOTO SAMPAH --}}
+                <div class="p-4 border-bottom">
+                    <h6 class="mb-3 text-muted">Foto Sampah</h6>
+
+                    @php
+                    $fotos = $session['foto']['foto_sampah'] ?? [];
+                    @endphp
+
+                    @if(!empty($fotos))
+                    <div class="row g-2">
+
+                        {{-- kalau 1 foto (string), ubah jadi array --}}
+                        @php
+                        $fotos = is_array($fotos) ? $fotos : [$fotos];
+                        @endphp
+
+                        @foreach($fotos as $foto)
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="card border-0 shadow-sm">
+                                <img src="{{ asset('storage/' . $foto) }}"
+                                    class="img-fluid rounded"
+                                    style="height: 140px; object-fit: cover;">
+                            </div>
+                        </div>
+                        @endforeach
+
+                    </div>
+                    @else
+                    <span class="text-muted">Tidak ada foto</span>
+                    @endif
+                </div>
+
+                {{-- ARMADA & EXTRA --}}
+                <div class="p-4 border-bottom">
+                    <div class="row g-3">
+
+                        {{-- ARMADA --}}
+                        <div class="col-md-6">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body">
+
+                                    <h6 class="text-muted mb-3">Armada</h6>
+
+                                    @php
+                                    $armada = \App\Models\Armada::find($session['armada']['id_armada'] ?? null);
+                                    @endphp
+
+                                    @if($armada)
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3 fs-3"></div>
+
+                                        <div>
+                                            <h6 class="mb-0">{{ $armada->jenis_armada }}</h6>
+                                            <small class="text-muted">
+                                                Rp {{ number_format($armada->tarif_per_km) }}/km
+                                            </small>
+                                        </div>
+                                    </div>
+                                    @else
+                                    <span class="text-muted">Belum dipilih</span>
+                                    @endif
+
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- EXTRA --}}
+                        <div class="col-md-6">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body">
+
+                                    <h6 class="text-muted mb-3">Extra Items</h6>
+
+                                    @php $items = $session['armada']['pesanan_items'] ?? []; @endphp
+
+                                    @if(count($items))
+                                    <div class="d-flex flex-column gap-2">
+                                        @foreach($items as $item)
+                                        @php $extra = \App\Models\Extra::find($item['id_extra']) @endphp
+
+                                        @if($extra)
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span>{{ $extra->nama }}</span>
+                                            <span class="badge bg-info">
+                                                {{ $item['kuantitas'] }}
+                                            </span>
+                                        </div>
+                                        @endif
+                                        @endforeach
+                                    </div>
+                                    @else
+                                    <span class="text-muted">Tidak ada extra</span>
+                                    @endif
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                {{-- TOTAL --}}
+                <div class="p-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+
+                            <div>
+                                <h6 class="text-muted mb-1">Total Estimasi Ongkos</h6>
+                                <small class="text-muted">
+                                    {{ ($session['ongkos_jemput'] ?? 0) > 0 ? 'Sudah termasuk jarak & armada' : 'Gratis penjemputan' }}
+                                </small>
+                            </div>
+
+                            <div class="text-end">
+                                <h3 class="text-success mb-0">
+                                    Rp {{ number_format($session['ongkos_jemput'] ?? 0) }}
+                                </h3>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 justify-content-center pt-3">
                         <a href="{{ route('penjemputan.armada') }}" class="btn btn-outline-secondary">
-                            <i class="fas fa-edit me-2"></i>Ubah Data
+                            <i class="fas fa-edit me-2"></i>Ubah Armada
                         </a>
                         <a href="#" class="btn btn-success">
                             <i class="fas fa-check me-2"></i>Konfirmasi Pesanan
@@ -194,5 +227,6 @@
             </div>
         </div>
     </div>
+</div>
 </div>
 @endsection
