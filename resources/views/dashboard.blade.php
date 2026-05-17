@@ -65,7 +65,7 @@
 
     <div class="row g-3 mb-4">
         <div class="col-6">
-            <a href="{{ route('penjemputan.step1') }}" class="btn btn-primary w-100 btn-action shadow d-flex flex-column align-items-center justify-content-center">
+            <a href="{{ route('penjemputan.jadwal') }}" class="btn btn-primary w-100 btn-action shadow d-flex flex-column align-items-center justify-content-center">
                 <i class="bi bi-truck fs-1 mb-2"></i>
                 <span>Minta Penjemputan</span>
             </a>

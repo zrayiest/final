@@ -341,7 +341,7 @@
 <form
     id="step1-form"
     method="POST"
-    action="{{ route('penjemputan.store.step1') }}">
+    action="{{ route('penjemputan.store.jadwal') }}">
     <input type="hidden" name="tanggal" id="tanggalDipilih">
 
     @csrf

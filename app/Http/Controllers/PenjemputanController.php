@@ -85,7 +85,7 @@ class PenjemputanController extends Controller
         return $kalender;
     }
 
-    public function step1(Request $request)
+    public function jadwal(Request $request)
     {
         $session = $request->session()->all();
 
@@ -96,10 +96,10 @@ class PenjemputanController extends Controller
 
         $jadwals = $this->kalender();
 
-        return view('penjemputan.step1', compact('alamats', 'profil', 'jadwals', 'session'));
+        return view('penjemputan.jadwal', compact('alamats', 'profil', 'jadwals', 'session'));
     }
 
-    public function storeStep1(Request $request)
+    public function storeJadwal(Request $request)
     {
         $request->validate([
             'id_alamat' => 'required|exists:alamats,id',
@@ -116,7 +116,7 @@ class PenjemputanController extends Controller
         $jarak = $this->hitungJarak($profil, $alamat);
 
         $request->session()->put([
-            'step1' => $request->only([
+            'jadwal' => $request->only([
                 'id_alamat',
                 'id_sesi',
                 'tanggal',
@@ -125,41 +125,68 @@ class PenjemputanController extends Controller
             'jarak' => $jarak
         ]);
         // dd(session('step1'));
-        return redirect()->route('penjemputan.step2');
+        return redirect()->route('penjemputan.sampah');
     }
 
-    public function step2(Request $request)
+    public function sampah(Request $request)
     {
         $session = $request->session()->all();
         $sampahs = Sampah::latest()
             ->paginate(8)
             ->withQueryString();
-        return view('penjemputan.step2', compact('sampahs', 'session'));
+        return view('penjemputan.sampah', compact('sampahs', 'session'));
     }
 
-    public function storeStep2(Request $request)
+    public function storeSampah(Request $request)
     {
         $request->validate([
             'sampahs' => 'required|array|min:1',
             'sampahs.*' => 'exists:sampahs,id'
         ]);
 
-        $request->session()->put(['step2' => $request->sampahs]);
+        $request->session()->put(['sampah' => $request->sampahs]);
 
-        return redirect()->route('penjemputan.step3');
+        return redirect()->route('penjemputan.foto');
     }
 
-    public function step3(Request $request)
+    public function foto(Request $request)
     {
-        $step1 = session('step1');
-        $step2 = session('step2');
+        if (!session('jadwal') || !session('sampah')) {
+            return redirect()->route('penjemputan.jadwal');
+        }
+
+        return view('penjemputan.foto');
+    }
+
+    public function storeFoto(Request $request)
+    {
+        $request->validate([
+            'foto_sampah' => 'required|image|max:2048'
+        ]);
+
+        $path = $request->file('foto_sampah')
+            ->store('temp', 'public');
+
+        session([
+            'foto' => [
+                'foto_sampah' => $path
+            ]
+        ]);
+        // dd(session('step3'));
+        return redirect()->route('penjemputan.armada');
+    }
+
+    public function armada(Request $request)
+    {
+        $step1 = session('jadwal');
+        $step2 = session('sampah');
         $jarak = session('jarak');
 
         if (!$step1 || !$step2) {
-            return redirect()->route('penjemputan.step1');
+            return redirect()->route('penjemputan.jadwal');
         }
 
-        return view('penjemputan.step3', [
+        return view('penjemputan.armada', [
             'step1' => $step1,
             'step2' => $step2,
             'jarak' => $jarak,
@@ -168,7 +195,7 @@ class PenjemputanController extends Controller
         ]);
     }
 
-    public function storeStep3(Request $request)
+    public function storeArmada(Request $request)
     {
         $request->validate([
             'id_armada' => 'required|exists:armadas,id',
@@ -195,7 +222,7 @@ class PenjemputanController extends Controller
         $ongkos = ceil(($armada->tarif_per_km * $jarak) / 100) * 100;
 
         session([
-            'step3' => [
+            'armada' => [
                 'id_armada' => $request->id_armada,
                 'pesanan_items' => $items
             ],
@@ -203,35 +230,35 @@ class PenjemputanController extends Controller
         ]);
         // dd(session('step3'));
         // dd(session()->all());
-        return redirect()->route('penjemputan.step4');
+        return redirect()->route('penjemputan.review');
     }
 
-    public function step4(Request $request)
+    public function review(Request $request)
     {
         $session = $request->session()->all();
 
         $alamat = null;
         $sesi = null;
 
-        if (isset($session['step1'])) {
+        if (isset($session['jadwal'])) {
 
             $alamat = Alamat::find(
-                $session['step1']['id_alamat']
+                $session['jadwal']['id_alamat']
             );
 
             $sesi = Sesi::find(
-                $session['step1']['id_sesi']
+                $session['jadwal']['id_sesi']
             );
         }
 
-        return view('penjemputan.step4', compact(
+        return view('penjemputan.review', compact(
             'session',
             'alamat',
             'sesi'
         ));
     }
 
-    public function step5(Request $request)
+    public function simpahPesanan(Request $request)
     {
         $session = $request->session()->all();
         $userId = Auth::id();
@@ -273,7 +300,7 @@ class PenjemputanController extends Controller
         }
 
         $request->session()->forget(['step1', 'step2', 'step3', 'jarak', 'ongkos_jemput']);
-        return view('penjemputan.step5', compact('kodeUnik', 'pesanan'));
+        return view('penjemputan.step6', compact('kodeUnik', 'pesanan'));
     }
 
     /**

@@ -91,14 +91,36 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('alamat', AlamatController::class); // CRUD Alamat Nasabah
 
         // Multi-step Penjemputan
-        Route::get('/penjemputan', [PenjemputanController::class, 'step1'])->name('penjemputan.step1');
-        Route::post('/penjemputan/step1', [PenjemputanController::class, 'storeStep1'])->name('penjemputan.store.step1');
-        Route::get('/penjemputan/step2', [PenjemputanController::class, 'step2'])->name('penjemputan.step2');
-        Route::post('/penjemputan/step2', [PenjemputanController::class, 'storeStep2'])->name('penjemputan.store.step2');
-        Route::get('/penjemputan/step3', [PenjemputanController::class, 'step3'])->name('penjemputan.step3');
-        Route::post('/penjemputan/step3', [PenjemputanController::class, 'storeStep3'])->name('penjemputan.store.step3');
-        Route::get('/penjemputan/step4', [PenjemputanController::class, 'step4'])->name('penjemputan.step4');
-        Route::get('/penjemputan/step5', [PenjemputanController::class, 'step5'])->name('penjemputan.step5');
+        Route::get('/penjemputan', [PenjemputanController::class, 'jadwal'])
+            ->name('penjemputan.jadwal');
+
+        Route::post('/penjemputan/jadwal', [PenjemputanController::class, 'storeJadwal'])
+            ->name('penjemputan.store.jadwal');
+
+
+        Route::get('/penjemputan/sampah', [PenjemputanController::class, 'sampah'])
+            ->name('penjemputan.sampah');
+
+        Route::post('/penjemputan/sampah', [PenjemputanController::class, 'storeSampah'])
+            ->name('penjemputan.store.sampah');
+
+
+        Route::get('/penjemputan/foto', [PenjemputanController::class, 'foto'])
+            ->name('penjemputan.foto');
+
+        Route::post('/penjemputan/foto', [PenjemputanController::class, 'storeFoto'])
+            ->name('penjemputan.store.foto');
+
+
+        Route::get('/penjemputan/armada', [PenjemputanController::class, 'armada'])
+            ->name('penjemputan.armada');
+
+        Route::post('/penjemputan/armada', [PenjemputanController::class, 'storeArmada'])
+            ->name('penjemputan.store.armada');
+
+
+        Route::get('/penjemputan/review', [PenjemputanController::class, 'review'])
+            ->name('penjemputan.review');
 
         // Setor Mandiri
         Route::get('/setor-mandiri', [PenjemputanController::class, 'setorMandiri'])->name('setor.mandiri');

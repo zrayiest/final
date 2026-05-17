@@ -21,7 +21,7 @@
 
                 <div class="card-body">
 
-                    <form id="step3-form" method="POST" action="{{ route('penjemputan.store.step3') }}">
+                    <form id="step3-form" method="POST" action="{{ route('penjemputan.store.armada') }}">
                         @csrf
 
                         {{-- ================= ARMADA ================= --}}
@@ -192,7 +192,7 @@
                 <!-- footer -->
                 <div class="card-footer bg-light">
                     <div class="card-footer d-flex gap-3 justify-content-center">
-                        <a href="{{ route('penjemputan.step2') }}" class="btn btn-secondary">Kembali</a>
+                        <a href="{{ route('penjemputan.foto') }}" class="btn btn-secondary">Kembali</a>
                         <button class="btn btn-primary" id="nextStep3">Selanjutnya</button>
                     </div>
                 </div>

@@ -20,7 +20,7 @@
                 {{-- BODY --}}
                 <div class="card-body">
 
-                    <form id="step2-form" method="POST" action="{{ route('penjemputan.store.step2') }}">
+                    <form id="step2-form" method="POST" action="{{ route('penjemputan.store.sampah') }}">
                         @csrf
 
                         {{-- DATA APP --}}
@@ -66,7 +66,7 @@
                 {{-- FOOTER --}}
                 <div class="card-footer bg-light">
                     <div class="card-footer d-flex gap-3 justify-content-center">
-                        <a href="{{ route('penjemputan.step1') }}" class="btn btn-secondary">
+                        <a href="{{ route('penjemputan.jadwal') }}" class="btn btn-secondary">
                             Sebelumnya
                         </a>
 
