@@ -303,12 +303,12 @@
                 {{-- FOOTER --}}
                 <div class="card-footer bg-white border-top py-3">
 
-                    <div class="d-flex justify-content-between">
+                    <div class="d-flex gap-3 justify-content-center">
 
                         <a href="{{ route('dashboard') }}"
                             class="btn btn-light border">
 
-                            Kembali
+                            Kembali ke Dashboard
 
                         </a>
 
@@ -318,7 +318,7 @@
                             id="submitBtn"
                             class="btn btn-primary px-4">
 
-                            <span id="btnText">Selanjutnya</span>
+                            <span id="btnText">Pilih Kategori Sampah</span>
 
                             <span id="btnLoading" class="d-none ms-2">
                                 <span class="spinner-border spinner-border-sm" role="status"></span>

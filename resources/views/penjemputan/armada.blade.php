@@ -28,27 +28,6 @@
                         <div class="mb-5">
                             <h5 class="mb-3">Pilih Armada</h5>
 
-                            {{-- FILTER ARMADA --}}
-                            <div class="mb-3 d-flex gap-2 flex-wrap" id="armadaFilter">
-
-                                <button type="button" class="btn btn-primary btn-sm filter-btn active" data-filter="all">
-                                    Semua
-                                </button>
-
-                                <button type="button" class="btn btn-outline-primary btn-sm filter-btn" data-filter="pick up">
-                                    Pick Up
-                                </button>
-
-                                <button type="button" class="btn btn-outline-primary btn-sm filter-btn" data-filter="roda tiga">
-                                    Roda Tiga
-                                </button>
-
-                                <button type="button" class="btn btn-outline-primary btn-sm filter-btn" data-filter="motor">
-                                    Motor
-                                </button>
-
-                            </div>
-
                             <div class="row g-3" id="armadaContainer">
 
                                 @foreach($armadas as $index => $armada)
@@ -66,7 +45,7 @@
 
                                         <div class="card-body">
                                             <h6 class="fw-bold">{{ $armada->jenis_armada }}</h6>
-                                            <small class="text-muted">{{ $armada->plat_nomor }}</small>
+
 
                                             <div class="mt-2">
                                                 <span class="badge bg-info">
@@ -106,7 +85,7 @@
                             <div class="row g-3" id="extraContainer">
 
                                 @foreach($extras as $index => $extra)
-                                <div class="col-12 col-md-6 extra-item {{ $index >= 2 ? 'd-none extra-hidden' : '' }}">
+                                <div class="col-12 col-md-6 col-lg-4 extra-item {{ $index >= 3 ? 'd-none extra-hidden' : '' }}">
 
                                     <div class="extra-row">
 
@@ -120,7 +99,7 @@
                                             <button type="button" class="qty-btn minus">-</button>
 
                                             <input type="number"
-                                                class="qty-input"
+                                                class="qty-input  text-center"
                                                 name="pesanan_items[{{ $extra->id }}][kuantitas]"
                                                 min="0"
                                                 value="0">
@@ -186,25 +165,32 @@
                         </div>
 
                     </form>
-
-                </div>
-
-                <!-- footer -->
-                <div class="card-footer bg-light">
-                    <div class="card-footer d-flex gap-3 justify-content-center">
+                    <div class="d-flex gap-3 justify-content-center pt-3">
                         <a href="{{ route('penjemputan.foto') }}" class="btn btn-secondary">Kembali</a>
                         <button class="btn btn-primary" id="nextStep3">Selanjutnya</button>
                     </div>
                 </div>
             </div>
-
         </div>
+
     </div>
 </div>
+
 @endsection
 
 @push('styles')
 <style>
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .qty-input {
+        -moz-appearance: textfield;
+        text-align: center;
+    }
+
     /* milih estimasi */
     .estimation-card {
         border-radius: 14px;
@@ -381,37 +367,7 @@
 
         });
 
-        // ================= ARMADA FILTER =================
-        const filterButtons = document.querySelectorAll('.filter-btn');
-        const armadaItems = document.querySelectorAll('.armada-item');
 
-        filterButtons.forEach(btn => {
-            btn.addEventListener('click', function() {
-
-                // active state button
-                filterButtons.forEach(b => {
-                    b.classList.remove('btn-primary');
-                    b.classList.add('btn-outline-primary');
-                });
-
-                this.classList.add('btn-primary');
-                this.classList.remove('btn-outline-primary');
-
-                const filter = this.dataset.filter;
-
-                armadaItems.forEach(item => {
-
-                    const type = item.dataset.type;
-
-                    if (filter === 'all' || type === filter) {
-                        item.classList.remove('d-none');
-                    } else {
-                        item.classList.add('d-none');
-                    }
-                });
-
-            });
-        });
 
         const jarak = parseFloat(
             document.getElementById('app-data').dataset.jarak

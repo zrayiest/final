@@ -35,7 +35,7 @@
                                 <div class="card sampah-card h-100 {{ in_array($sampah->id, old('sampahs', [])) ? 'border-success bg-light' : '' }}"
                                     data-id="{{ $sampah->id }}">
 
-                                    <img src="{{ $sampah->url_foto }}"
+                                    <img src="{{ $sampah->url_foto ? asset('storage/' . $sampah->url_foto) : asset('images/no-image.png') }}"
                                         class="card-img-top"
                                         style="height: 150px; object-fit: cover;">
 
@@ -61,17 +61,13 @@
                         </div>
 
                     </form>
-                </div>
-
-                {{-- FOOTER --}}
-                <div class="card-footer bg-light">
-                    <div class="card-footer d-flex gap-3 justify-content-center">
+                    <div class="d-flex gap-3 justify-content-center">
                         <a href="{{ route('penjemputan.jadwal') }}" class="btn btn-secondary">
-                            Sebelumnya
+                            Ubah Data Jadwal
                         </a>
 
                         <button type="button" onclick="submitStep2()" class="btn btn-primary" id="nextBtn" disabled>
-                            Selanjutnya <i class="fas fa-arrow-right"></i>
+                            Foto Sampah <i class="fas fa-arrow-right"></i>
                         </button>
                     </div>
                 </div>

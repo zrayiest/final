@@ -161,18 +161,42 @@ class PenjemputanController extends Controller
     public function storeFoto(Request $request)
     {
         $request->validate([
-            'foto_sampah' => 'required|image|max:2048'
+            'foto_sampah.0' => 'required|image|max:2048',
+            'foto_sampah.*' => 'nullable|image|max:2048',
         ]);
 
-        $path = $request->file('foto_sampah')
-            ->store('temp', 'public');
+        $paths = [];
+
+        if ($request->hasFile('foto_sampah')) {
+
+            foreach ($request->file('foto_sampah') as $foto) {
+
+                if (!$foto) continue;
+
+                $namaFile =
+                    'foto-sampah-' .
+                    time() . '-' .
+                    uniqid() . '.' .
+                    $foto->getClientOriginalExtension();
+
+                $path = $foto->storeAs(
+                    'temp',
+                    $namaFile,
+                    'public'
+                );
+
+                $paths[] = $path;
+            }
+        }
 
         session([
             'foto' => [
-                'foto_sampah' => $path
+                'foto_sampah' => $paths
             ]
         ]);
-        // dd(session('step3'));
+
+        // dd(session('foto'));
+
         return redirect()->route('penjemputan.armada');
     }
 
@@ -190,7 +214,9 @@ class PenjemputanController extends Controller
             'step1' => $step1,
             'step2' => $step2,
             'jarak' => $jarak,
-            'armadas' => Armada::all(),
+            'armadas' => Armada::all()
+                ->unique('jenis_armada')
+                ->values(),
             'extras' => Extra::all(),
         ]);
     }
@@ -228,7 +254,8 @@ class PenjemputanController extends Controller
             ],
             'ongkos_jemput' => $ongkos
         ]);
-        // dd(session('step3'));
+        // dd(session('armada'));
+
         // dd(session()->all());
         return redirect()->route('penjemputan.review');
     }
