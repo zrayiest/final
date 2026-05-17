@@ -252,17 +252,17 @@
                                             <input
                                                 type="radio"
                                                 class="btn-check"
-                                                name="id_slot"
+                                                name="id_sesi"
                                                 form="step1-form"
-                                                id="id_slot{{ $item['tanggal'] }}{{ $sesi['id_sesi'] }}"
-                                                value="{{ $sesi['jadwal_harian_id'] ?? $sesi['id_sesi'] }}"
+                                                id="id_sesi{{ $item['tanggal'] }}{{ $sesi['id_sesi'] }}"
+                                                value="{{ $sesi['id_sesi'] }}"
                                                 data-tanggal="{{ $item['tanggal'] }}"
                                                 autocomplete="off"
                                                 {{ $sesi['slot_tersisa'] <= 0 ? 'disabled' : '' }}>
 
                                             <label
                                                 class="btn btn-outline-secondary rounded-pill"
-                                                for="id_slot{{ $item['tanggal'] }}{{ $sesi['id_sesi'] }}">
+                                                for="id_sesi{{ $item['tanggal'] }}{{ $sesi['id_sesi'] }}">
 
                                                 {{ \Carbon\Carbon::createFromFormat('H:i:s', $sesi['jam_buka'])->format('H:i') }}
                                                 -
@@ -365,7 +365,7 @@
 @push('script')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        document.querySelectorAll('input[name="id_slot"]').forEach(radio => {
+        document.querySelectorAll('input[name="id_sesi"]').forEach(radio => {
 
             radio.addEventListener('change', function() {
 

@@ -19,16 +19,7 @@
                 </div>
 
                 <div class="card-body p-0">
-                    {{-- STEP INDICATOR --}}
-                    <div class="bg-light border-bottom px-4 py-3">
-                        <div class="d-flex justify-content-between small text-muted">
-                            <span><i class="fas fa-check text-success me-1"></i>Alamat</span>
-                            <span><i class="fas fa-check text-success me-1"></i>Sampah</span>
-                            <span><i class="fas fa-check text-success me-1"></i>Armada</span>
-                            <span class="fw-bold text-primary">Ringkasan</span>
-                            <span class="text-muted">Konfirmasi</span>
-                        </div>
-                    </div>
+
 
                     {{-- ALAMAT & WAKTU --}}
                     <div class="p-4 border-bottom">
@@ -37,10 +28,7 @@
                             Alamat Penjemputan
                         </h6>
                         @if(isset($session['step1']))
-                        @php
-                        $alamat = \App\Models\Alamat::find($session['step1']['id_alamat']);
-                        $sesi = \App\Models\Sesi::with('jadwal')->find($session['step1']['id_slot']);
-                        @endphp
+
                         <div class="row">
                             <div class="col-md-8">
                                 <div class="card border-0 bg-light">
@@ -60,15 +48,24 @@
                                     <div class="card-body p-3 text-center">
                                         <h6 class="mb-2">
                                             <i class="fas fa-calendar-day text-info me-1"></i>
-                                            {{ $sesi->jadwal->tanggal->format('d M Y') }}
+                                            {{ \Carbon\Carbon::parse($session['step1']['tanggal'])->format('d M Y') }}
                                         </h6>
                                         <div class="mb-2">
                                             <span class="badge bg-primary">
-                                                {{ \Carbon\Carbon::parse($sesi->jam_buka)->format('H:i') }} -
+                                                {{ \Carbon\Carbon::parse($sesi->jam_buka)->format('H:i') }}
+                                                -
                                                 {{ \Carbon\Carbon::parse($sesi->jam_tutup)->format('H:i') }}
                                             </span>
                                         </div>
-                                        <small class="text-muted">{{ $session['step1']['posisi_sampah'] ?? 'Tidak ada keterangan' }}</small>
+                                        <small class="text-muted">
+                                            {{
+                                                match($session['step1']['posisi_sampah']) {
+                                                    'open' => 'Di Luar Rumah Sampah / Tempat Sampah',
+                                                    'bin' => 'Dalam Rumah Sampah / Tempat Sampah',
+                                                    default => 'Tidak ada keterangan'
+                                                }
+                                            }}
+                                        </small>
                                     </div>
                                 </div>
                             </div>
@@ -169,7 +166,7 @@
                             <div class="col-md-8">
                                 <h5>Total Estimasi Ongkos</h5>
                                 <small class="text-muted">
-                                    {{ $session['ongkos_jemput'] ?? 0 > 0 ? 'Ongkos jemput + extra' : 'Gratis penjemputan' }}
+                                    {{ $session['ongkos_jemput'] ?? 0 > 0 ? 'Ongkos jemput' : 'Gratis penjemputan' }}
                                 </small>
                             </div>
                             <div class="col-md-4 text-md-end">
@@ -184,36 +181,18 @@
                     </div>
                 </div>
 
-                <div class="card-footer bg-light border-top">
-                    <div class="d-flex justify-content-between align-items-center">
+                <div class="card-footer bg-light">
+                    <div class="card-footer d-flex gap-3 justify-content-center">
                         <a href="{{ route('penjemputan.step3') }}" class="btn btn-outline-secondary">
                             <i class="fas fa-edit me-2"></i>Ubah Data
                         </a>
-                        <a href="{{ route('penjemputan.step5') }}" class="btn btn-success btn-lg px-5">
+                        <a href="{{ route('penjemputan.step5') }}" class="btn btn-success">
                             <i class="fas fa-check me-2"></i>Konfirmasi Pesanan
                         </a>
-                    </div>
-                    <div class="text-center mt-3 small text-muted">
-                        <i class="fas fa-info-circle me-1"></i>
-                        Ongkos dapat berubah sesuai armada aktual yang digunakan
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-
-<style>
-    .step-indicator span {
-        position: relative;
-    }
-
-    .step-indicator span:not(:last-child)::after {
-        content: '—';
-        position: absolute;
-        right: -15px;
-        top: 50%;
-        transform: translateY(-50%);
-    }
-</style>
 @endsection

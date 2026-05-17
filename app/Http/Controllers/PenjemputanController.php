@@ -66,7 +66,6 @@ class PenjemputanController extends Controller
                         $sesi->kouta_slot - $slotTerisi;
 
                     $dataSesi->push([
-                        'jadwal_harian_id' => $jadwalHarian?->id,
                         'id_sesi' => $sesi->id,
                         'jam_buka' => $sesi->jam_buka,
                         'jam_tutup' => $sesi->jam_tutup,
@@ -104,7 +103,7 @@ class PenjemputanController extends Controller
     {
         $request->validate([
             'id_alamat' => 'required|exists:alamats,id',
-            'id_slot' => 'required',
+            'id_sesi' => 'required|exists:sesis,id',
             'tanggal' => 'required|date',
             'posisi_sampah' => 'nullable|string|max:255'
         ]);
@@ -119,13 +118,13 @@ class PenjemputanController extends Controller
         $request->session()->put([
             'step1' => $request->only([
                 'id_alamat',
-                'id_slot',
+                'id_sesi',
                 'tanggal',
                 'posisi_sampah'
             ]),
             'jarak' => $jarak
         ]);
-        dd(session('step1'));
+        // dd(session('step1'));
         return redirect()->route('penjemputan.step2');
     }
 
@@ -200,11 +199,29 @@ class PenjemputanController extends Controller
         return redirect()->route('penjemputan.step4');
     }
 
-    // terakhir disini yoo
     public function step4(Request $request)
     {
         $session = $request->session()->all();
-        return view('penjemputan.step4', compact('session'));
+
+        $alamat = null;
+        $sesi = null;
+
+        if (isset($session['step1'])) {
+
+            $alamat = Alamat::find(
+                $session['step1']['id_alamat']
+            );
+
+            $sesi = Sesi::find(
+                $session['step1']['id_sesi']
+            );
+        }
+
+        return view('penjemputan.step4', compact(
+            'session',
+            'alamat',
+            'sesi'
+        ));
     }
 
     public function step5(Request $request)
