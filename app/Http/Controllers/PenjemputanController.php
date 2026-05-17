@@ -177,6 +177,13 @@ class PenjemputanController extends Controller
 
         $items = collect($request->pesanan_items ?? [])
             ->filter(fn($item) => ($item['kuantitas'] ?? 0) > 0)
+            ->map(function ($item, $idExtra) {
+
+                return [
+                    'id_extra' => $idExtra,
+                    'kuantitas' => $item['kuantitas']
+                ];
+            })
             ->values()
             ->toArray();
 
