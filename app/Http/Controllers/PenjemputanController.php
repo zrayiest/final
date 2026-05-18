@@ -485,17 +485,11 @@ class PenjemputanController extends Controller
         $pesanan = Pesanan::with([
             'jadwalHarian.sesi',
             'alamat',
-            'armada',
-            'fotos'
         ])->findOrFail($id);
 
-        $profil = Profil::first();
-
-        return view('penjemputan.book', [
-            'pesanan' => $pesanan,
-            'kodeUnik' => $pesanan->kode_unik,
-            'profil' => $profil,
-        ]);
+        return view('penjemputan.book', compact(
+            'pesanan'
+        ));
     }
 
     /**

@@ -260,10 +260,10 @@
                 {{-- FOOTER --}}
                 <div class="card-footer bg-white border-0 p-4">
 
-                    <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
 
                         <a
-                            href="{{ route('penjemputan.step1') }}"
+                            href="{{ route('penjemputan.jadwal') }}"
                             class="btn btn-outline-secondary">
 
                             <i class="fas fa-plus me-2"></i>
