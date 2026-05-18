@@ -122,6 +122,16 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/penjemputan/review', [PenjemputanController::class, 'review'])
             ->name('penjemputan.review');
 
+        Route::post(
+            '/penjemputan/book',
+            [PenjemputanController::class, 'simpanPesanan']
+        )->name('penjemputan.store.book');
+
+        Route::get(
+            '/penjemputan/book/{id}',
+            [PenjemputanController::class, 'book']
+        )->name('penjemputan.book');
+
         // Setor Mandiri
         Route::get('/setor-mandiri', [PenjemputanController::class, 'setorMandiri'])->name('setor.mandiri');
         Route::post('/setor-mandiri', [PenjemputanController::class, 'storeSetorMandiri'])->name('setor.mandiri.store');

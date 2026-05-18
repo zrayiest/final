@@ -11,11 +11,19 @@ class JadwalHarian extends Model
     protected $fillable = [
         'sesi_id',
         'tanggal',
-        'sisa_slot',
+        'slot_terisi',
     ];
 
     public function sesi()
     {
         return $this->belongsTo(Sesi::class, 'sesi_id');
+    }
+
+    public function pesanan()
+    {
+        return $this->hasMany(
+            Pesanan::class,
+            'jadwal_harian_id'
+        );
     }
 }

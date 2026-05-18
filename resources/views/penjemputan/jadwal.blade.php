@@ -32,7 +32,7 @@
 
                         <div class="mb-3">
                             <h6 class="fw-bold mb-1">
-                                Alamat Penjemputan
+                                Alamat Penjemputan <span style="color: red;"> *</span>
                             </h6>
 
                             <small class="text-muted">
@@ -54,6 +54,7 @@
                                     id="alamat{{ $alamat->id }}"
                                     value="{{ $alamat->id }}"
                                     autocomplete="off"
+                                    required
                                     {{ old('id_alamat') == $alamat->id ? 'checked' : '' }}>
 
                                 <label
@@ -142,7 +143,7 @@
                     ========================== --}}
                     <div class="mb-5">
 
-                        <label class="form-label fw-semibold">
+                        <label class="form-label fw-semibold required">
                             Keterangan Lokasi Sampah
                         </label>
 
@@ -153,7 +154,8 @@
 
                                     <input type="radio" class="btn-check" name="posisi_sampah" id="open"
                                         value="open" form="step1-form"
-                                        {{ old('posisi_sampah') == 'open' ? 'checked' : '' }}>
+                                        {{ old('posisi_sampah') == 'open' ? 'checked' : '' }}
+                                        required>
 
                                     <label class="btn btn-outline-primary" for="open">
                                         Di Luar Rumah Sampah / Tempat Sampah
@@ -179,7 +181,7 @@
                     <div>
 
                         <div class="mb-3">
-                            <h6 class="fw-bold mb-1">Jadwal Penjemputan</h6>
+                            <h6 class="fw-bold mb-1">Jadwal Penjemputan <span style="color: red;"> *</span></h6>
                             <small class="text-muted">Pilih tanggal dan jam yang tersedia</small>
                         </div>
 
@@ -258,6 +260,7 @@
                                                 value="{{ $sesi['id_sesi'] }}"
                                                 data-tanggal="{{ $item['tanggal'] }}"
                                                 autocomplete="off"
+                                                required
                                                 {{ $sesi['slot_tersisa'] <= 0 ? 'disabled' : '' }}>
 
                                             <label

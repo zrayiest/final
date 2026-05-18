@@ -11,15 +11,17 @@ use App\Models\Profil;
 use App\Models\PesananSampah;
 use App\Models\PesananItem;
 use App\Models\Extra;
+use App\Models\FotoPesanan;
 use App\Models\Jadwal;
 use App\Models\JadwalHarian;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-
+use Illuminate\Support\Facades\Storage;
 
 class PenjemputanController extends Controller
 {
@@ -105,7 +107,7 @@ class PenjemputanController extends Controller
             'id_alamat' => 'required|exists:alamats,id',
             'id_sesi' => 'required|exists:sesis,id',
             'tanggal' => 'required|date',
-            'posisi_sampah' => 'nullable|string|max:255'
+            'posisi_sampah' => 'required|in:open,bin',
         ]);
 
         $alamat = Alamat::where('id', $request->id_alamat)
@@ -266,6 +268,10 @@ class PenjemputanController extends Controller
 
         $alamat = null;
         $sesi = null;
+        $armada = null;
+
+        $sampahs = collect();
+        $extras = collect();
 
         if (isset($session['jadwal'])) {
 
@@ -278,56 +284,218 @@ class PenjemputanController extends Controller
             );
         }
 
+        if (isset($session['sampah'])) {
+
+            $sampahs = Sampah::whereIn(
+                'id',
+                $session['sampah']
+            )->get();
+        }
+
+        if (isset($session['armada']['id_armada'])) {
+
+            $armada = Armada::find(
+                $session['armada']['id_armada']
+            );
+        }
+
+        if (isset($session['armada']['pesanan_items'])) {
+
+            $items = $session['armada']['pesanan_items'];
+
+            $extraIds = collect($items)
+                ->pluck('id_extra')
+                ->toArray();
+
+            $extraModels = Extra::whereIn(
+                'id',
+                $extraIds
+            )->get()->keyBy('id');
+
+            $extras = collect($items)->map(function ($item) use ($extraModels) {
+
+                return [
+                    'extra' => $extraModels[$item['id_extra']] ?? null,
+                    'kuantitas' => $item['kuantitas']
+                ];
+            });
+        }
+
         return view('penjemputan.review', compact(
             'session',
             'alamat',
-            'sesi'
+            'sesi',
+            'sampahs',
+            'armada',
+            'extras'
         ));
     }
 
-    public function simpahPesanan(Request $request)
+    public function simpanPesanan(Request $request)
     {
+        $request->validate([
+            'metode_pencairan' => 'required|in:tabungan,transfer',
+        ]);
+
+
         $session = $request->session()->all();
         $userId = Auth::id();
         $kodeUnik = $this->generateKodeUnik();
 
-        $sesi = Sesi::with('jadwal')->findOrFail($session['step1']['id_slot']);
+        $pesanan = DB::transaction(function () use (
+            $session,
+            $userId,
+            $kodeUnik,
+            $request
+        ) {
 
-        $pesanan = Pesanan::create([
-            'kode_unik' => $kodeUnik,
-            'id_user' => $userId,
-            'tipe_layanan' => 1, // Jemput
-            'id_alamat' => $session['step1']['id_alamat'],
-            'id_armada' => $session['step3']['id_armada'] ?? null,
-            'tanggal_layanan' => $sesi->jadwal->tanggal,
-            'id_slot' => $session['step1']['id_slot'],
-            'posisi_sampah' => $session['step1']['posisi_sampah'] ?? null,
-            'metode_pencairan' => 1, // Tabungan
-            'ongkos_jemput' => $session['ongkos_jemput'] ?? 0,
-            'status' => 1 // Pending
-        ]);
+            $jadwalHarian = JadwalHarian::firstOrCreate(
+                [
+                    'tanggal' => $session['jadwal']['tanggal'],
+                    'sesi_id' => $session['jadwal']['id_sesi'],
+                ],
+                [
+                    'slot_terisi' => 0
+                ]
+            );
 
-        // Relasi sampah
-        foreach ($session['step2'] as $id_sampah) {
-            PesananSampah::create([
-                'id_pesanan' => $pesanan->id,
-                'id_sampah' => $id_sampah
+            $jadwalHarian->increment('slot_terisi');
+
+            // dd($jadwalHarian);
+
+            $pesanan = Pesanan::create([
+                'kode_unik' => $kodeUnik,
+                'id_user' => $userId,
+                'tipe_layanan' => 1, // Jemput
+                'id_alamat' => $session['jadwal']['id_alamat'],
+                'id_armada' => $session['armada']['id_armada'] ?? null,
+                'jadwal_harian_id' => $jadwalHarian->id,
+                'posisi_sampah' => $session['jadwal']['posisi_sampah'] ?? null,
+                'metode_pencairan' => $request->metode_pencairan,
+                'ongkos_jemput' => $session['ongkos_jemput'] ?? 0,
+                'status' => 1, // Pending
+                'is_update_ongkir' => 1,
             ]);
-        }
 
-        // Relasi extra items
-        if (!empty($session['step3']['pesanan_items'])) {
-            foreach ($session['step3']['pesanan_items'] as $item) {
-                PesananItem::create([
+            // dd($pesanan);
+
+            foreach ($session['sampah'] as $id_sampah) {
+
+                PesananSampah::create([
                     'id_pesanan' => $pesanan->id,
-                    'id_extra' => $item['id_extra'],
-                    'kuantitas' => $item['kuantitas']
+                    'id_sampah' => $id_sampah
                 ]);
             }
-        }
 
-        $request->session()->forget(['step1', 'step2', 'step3', 'jarak', 'ongkos_jemput']);
-        return view('penjemputan.step6', compact('kodeUnik', 'pesanan'));
+            if (!empty($session['armada']['pesanan_items'])) {
+
+                foreach ($session['armada']['pesanan_items'] as $item) {
+
+                    PesananItem::create([
+                        'id_pesanan' => $pesanan->id,
+                        'id_extra' => $item['id_extra'],
+                        'kuantitas' => $item['kuantitas']
+                    ]);
+                }
+            }
+
+            // dd([
+            //     'pesanan' => $pesanan,
+
+            //     'pesanan_sampah' => PesananSampah::where(
+            //         'id_pesanan',
+            //         $pesanan->id
+            //     )->get(),
+
+            //     'pesanan_items' => PesananItem::where(
+            //         'id_pesanan',
+            //         $pesanan->id
+            //     )->get(),
+            // ]);
+
+            $fotos = $session['foto']['foto_sampah'] ?? [];
+
+            $fotos = is_array($fotos)
+                ? $fotos
+                : [$fotos];
+
+            $hasilFoto = [];
+
+            foreach ($fotos as $foto) {
+
+                if (Storage::disk('public')->exists($foto)) {
+
+                    $extension = pathinfo(
+                        $foto,
+                        PATHINFO_EXTENSION
+                    );
+
+                    $namaBaru =
+                        $kodeUnik . '-' .
+                        Str::random(5) . '.' .
+                        $extension;
+
+                    $pathBaru = 'pesanan/' . $namaBaru;
+                    Storage::disk('public')->move(
+                        $foto,
+                        $pathBaru
+                    );
+
+                    FotoPesanan::create([
+                        'id_pesanan' => $pesanan->id,
+                        'file_foto' => $pathBaru,
+                    ]);
+
+                    $hasilFoto[] = [
+                        'foto_lama' => $foto,
+                        'foto_baru' => $pathBaru,
+                        'exists_after_move' => Storage::disk('public')
+                            ->exists($pathBaru),
+                    ];
+                }
+            }
+
+            // dd($hasilFoto);
+
+            return $pesanan;
+        });
+
+        // dd([
+        //     'pesanan' => $pesanan,
+        //     'jadwal_harian' => $pesanan->jadwalHarian,
+        // ]);
+
+        $request->session()->forget([
+            'jadwal',
+            'sampah',
+            'armada',
+            'foto',
+            'jarak',
+            'ongkos_jemput'
+        ]);
+
+        return redirect()->route(
+            'penjemputan.book',
+            $pesanan->id
+        );
+    }
+
+    public function book($id)
+    {
+        $pesanan = Pesanan::with([
+            'jadwalHarian.sesi',
+            'alamat',
+            'armada',
+            'fotos'
+        ])->findOrFail($id);
+
+        $profil = Profil::first();
+
+        return view('penjemputan.book', [
+            'pesanan' => $pesanan,
+            'kodeUnik' => $pesanan->kode_unik,
+            'profil' => $profil,
+        ]);
     }
 
     /**
@@ -370,7 +538,7 @@ class PenjemputanController extends Controller
     private function generateKodeUnik()
     {
         do {
-            $kode = 'BSIS-' . strtoupper(Str::random(4));
+            $kode = 'BSIS-' . strtoupper(Str::random(6));
         } while (Pesanan::where('kode_unik', $kode)->exists());
 
         return $kode;
