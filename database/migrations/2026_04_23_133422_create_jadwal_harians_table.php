@@ -19,7 +19,7 @@ return new class extends Migration
 
             $table->date('tanggal');
 
-            $table->integer('slot_terisi')->default(0);
+            $table->integer('slot_terisi')->default(0)->nullable();
             $table->timestamps();
         });
     }

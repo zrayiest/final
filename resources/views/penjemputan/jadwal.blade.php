@@ -368,15 +368,17 @@
 @push('script')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        document.querySelectorAll('input[name="id_sesi"]').forEach(radio => {
+
+        document.querySelectorAll('input[name="id_sesi"]').forEach((radio) => {
 
             radio.addEventListener('change', function() {
 
-                document.getElementById('tanggalDipilih').value =
-                    this.dataset.tanggal;
+                tanggalDipilih.value = this.dataset.tanggal;
+
             });
 
         });
+
 
         const btn = document.getElementById('toggleAlamat');
         if (!btn) return;

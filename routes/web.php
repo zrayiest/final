@@ -13,6 +13,7 @@ use App\Http\Controllers\PetugasController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ProfilNasabahController;
 use App\Http\Controllers\SesiController;
+use App\Http\Controllers\SetorMandiriController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Models\Armada;
@@ -132,9 +133,43 @@ Route::middleware(['auth'])->group(function () {
             [PenjemputanController::class, 'book']
         )->name('penjemputan.book');
 
-        // Setor Mandiri
-        Route::get('/setor-mandiri', [PenjemputanController::class, 'setorMandiri'])->name('setor.mandiri');
-        Route::post('/setor-mandiri', [PenjemputanController::class, 'storeSetorMandiri'])->name('setor.mandiri.store');
+        // SETOR MANDIRI
+        Route::prefix('setor-mandiri')
+            ->name('setor.mandiri.')
+            ->group(function () {
+
+                // STEP 1 - Jadwal
+                Route::get('/', [SetorMandiriController::class, 'jadwal'])
+                    ->name('jadwal');
+
+                Route::post('/', [SetorMandiriController::class, 'storeJadwal'])
+                    ->name('jadwal.store');
+
+                // STEP 2 - Sampah
+                Route::get('/sampah', [SetorMandiriController::class, 'sampah'])
+                    ->name('sampah');
+
+                Route::post('/sampah', [SetorMandiriController::class, 'storeSampah'])
+                    ->name('sampah.store');
+
+                //  STEP 3 - Foto
+                Route::get('/foto', [SetorMandiriController::class, 'foto'])
+                    ->name('foto');
+
+                Route::post('/foto', [SetorMandiriController::class, 'storefoto'])
+                    ->name('foto.store');
+
+                //  STEP 4 - Review
+                Route::get('/review', [SetorMandiriController::class, 'review'])
+                    ->name('review');
+
+                // STEP 5 - Book
+                Route::get('/book/{id}', [SetorMandiriController::class, 'book'])
+                    ->name('book');
+
+                Route::post('/book', [SetorMandiriController::class, 'storebook'])
+                    ->name('book.store');
+            });
 
         // Pesanan Saya
         Route::get('/pesanan-saya', [PenjemputanController::class, 'pesananSaya'])->name('pesanan.saya');

@@ -22,11 +22,11 @@ return new class extends Migration
                 'tabungan',
                 'transfer'
             ]);
-            $table->decimal('ongkos_jemput', 15, 2)->default(0); // [cite: 116]
+            $table->decimal('ongkos_jemput', 15, 2)->default(0)->nullable(); // [cite: 116]
             $table->integer('status')->default(1)->comment('1=pending, 2=validated, 3=process, 4=completed, 5=cancelled'); // [cite: 118]
             $table->string('keterangan')->nullable(); // Pesan admin [cite: 119]
             $table->integer('id_armada_aktual')->nullable(); // Armada sesungguhnya [cite: 119]
-            $table->integer('is_update_ongkir')->default(1)->comment('1=tetap, 2=berubah'); // [cite: 120]
+            $table->integer('is_update_ongkir')->default(1)->comment('1=tetap, 2=berubah')->nullable(); // [cite: 120]
             $table->timestamps();
             $table->index('status');
         });

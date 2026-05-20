@@ -71,7 +71,7 @@
             </a>
         </div>
         <div class="col-6">
-            <a href="{{ route('setor.mandiri') }}" class="btn btn-success w-100 btn-action shadow d-flex flex-column align-items-center justify-content-center">
+            <a href="{{ route('setor.mandiri.jadwal') }}" class="btn btn-success w-100 btn-action shadow d-flex flex-column align-items-center justify-content-center">
                 <i class="bi bi-box-seam fs-1 mb-2"></i>
                 <span>Setor Mandiri</span>
             </a>

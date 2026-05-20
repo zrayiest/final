@@ -116,7 +116,7 @@ class PenjemputanController extends Controller
 
         $profil = Profil::first();
         $jarak = $this->hitungJarak($profil, $alamat);
-
+        // dd(session($jarak));
         $request->session()->put([
             'jadwal' => $request->only([
                 'id_alamat',
@@ -126,7 +126,8 @@ class PenjemputanController extends Controller
             ]),
             'jarak' => $jarak
         ]);
-        // dd(session('step1'));
+
+        // dd(session('jadwal'));
         return redirect()->route('penjemputan.sampah');
     }
 
@@ -497,33 +498,65 @@ class PenjemputanController extends Controller
      */
     private function hitungJarak($profil, $alamat)
     {
-        if (!$profil || !$alamat) {
-            return 5; // Default 5km
+        if (
+            !$profil ||
+            !$alamat ||
+            !$profil->latitude_depot ||
+            !$profil->longitude_depot ||
+            !$alamat->latitude ||
+            !$alamat->longitude
+        ) {
+            return null;
         }
 
         try {
             $apiKey = config('services.ors.key');
+
             if (!$apiKey) {
-                return 5;
+                return null;
             }
 
-            $response = Http::withHeaders(['Authorization' => $apiKey])
-                ->post('https://api.openrouteservice.org/v2/directions/driving-car', [
+            $response = Http::withHeaders([
+                'Authorization' => $apiKey
+            ])->post(
+                'https://api.openrouteservice.org/v2/directions/driving-car',
+                [
                     'coordinates' => [
-                        [$profil->longitude_depot, $profil->latitude_depot],
-                        [$alamat->longitude, $alamat->latitude]
+                        [
+                            $profil->longitude_depot,
+                            $profil->latitude_depot
+                        ],
+                        [
+                            $alamat->longitude,
+                            $alamat->latitude
+                        ]
                     ]
-                ]);
+                ]
+            );
 
             if ($response->successful()) {
-                $distance = $response->json()['routes'][0]['summary']['distance'] / 1000;
-                return round($distance, 2);
+
+                $data = $response->json();
+
+                if (
+                    isset($data['routes'][0]['summary']['distance'])
+                ) {
+                    $distance =
+                        $data['routes'][0]['summary']['distance'] / 1000;
+
+                    return round($distance, 2);
+                }
             }
+
+            Log::error('ORS Response Error', [
+                'response' => $response->json()
+            ]);
         } catch (\Exception $e) {
+
             Log::error('ORS Distance Error: ' . $e->getMessage());
         }
 
-        return 5; // Fallback
+        return null;
     }
 
     /**
@@ -536,34 +569,6 @@ class PenjemputanController extends Controller
         } while (Pesanan::where('kode_unik', $kode)->exists());
 
         return $kode;
-    }
-
-    // ========== SETOR MANDIRI ==========
-    public function setorMandiri()
-    {
-        return view('setor-mandiri.index');
-    }
-
-    public function storeSetorMandiri(Request $request)
-    {
-        $userId = Auth::id();
-
-        $request->validate([
-            'estimasi_kemasan' => 'required|integer|min:1'
-        ]);
-
-        $kodeUnik = $this->generateKodeUnik();
-        $pesanan = Pesanan::create([
-            'kode_unik' => $kodeUnik,
-            'id_user' => $userId,
-            'tipe_layanan' => 2, // Setor Mandiri
-            'estimasi_kemasan' => $request->estimasi_kemasan,
-            'metode_pencairan' => 1,
-            'ongkos_jemput' => 0,
-            'status' => 1
-        ]);
-
-        return redirect()->route('penjemputan.step5')->with('pesanan', $pesanan);
     }
 
     // ========== PESANAN SAYA ==========
